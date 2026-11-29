@@ -467,11 +467,11 @@
 
 <header>
   <div>
-    <h1>Fun-Hora <span style="font-size:0.75rem; color:var(--accent-gold);">v4.3</span></h1>
+    <h1>Fun-Hora <span style="font-size:0.75rem; color:var(--accent-gold);">v4.4</span></h1>
     <p>Jyotish charts · 20 vargas · Jaimini · Vimshottari</p>
     <p>Developed in part by <strong>Amnuayvit Thitibordin</strong>. Free for personal and commercial use. Resale is prohibited.</p>
     <p><strong>Work in progress.</strong> Calculations and displays may contain errors.</p>
-    <p><a href="#fun-hora-use" style="color:var(--accent-blue)">About and credit</a></p>
+    <p><a href="#fun-hora-use" style="color:var(--accent-blue)">About and credit</a> · <a href="./changes.html" style="color:var(--accent-blue)">Changes</a></p>
     <p id="chartSubtitle">No birth data loaded — Enter Date, Time &amp; Location below to calculate</p>
     <details id="chartSettings" hidden>
       <summary>Chart settings</summary>
@@ -625,6 +625,7 @@
           <label>Bangkok time (24-hour)<input id="transitTime" placeholder="18:30" inputmode="numeric" required></label>
           <button type="submit">Calculate transits</button>
           <button id="transitUseNow" type="button">Use now</button>
+        <button id="clearTransitReference" type="button" disabled>Clear transits</button>
         </div>
       </form>
       <label class="wheel-lagna-option"><input id="showTransit" type="checkbox" disabled> Show transits on D1</label>
@@ -705,6 +706,14 @@
 
   <!-- TAB 3: JAIMINI & VIMSHOTTARI SYSTEM -->
   <div id="tab-jaimini" class="panel">
+    <section class="card" aria-label="Dasha timing">
+      <label for="dashaAnchor">Dasha clock</label>
+      <select id="dashaAnchor">
+        <option value="birth-date">Birth date at 00:00 UTC</option>
+        <option value="birth-instant">Exact birth instant</option>
+      </select>
+      <p id="dashaTiming"></p>
+    </section>
     <div class="grid-2">
       <div>
         <div class="card">
@@ -920,7 +929,7 @@
 </div>
 
 <script type="module">
-  import { APP_VERSION, ENGINE_VERSION, longitudeParts, resolveBirthTime, validateChart, parseBirthDate, displayBirthDate, formatBirthTimeInput, parseBirthTime } from "./chart-data.mjs";
+  import { APP_VERSION, ENGINE_VERSION, longitudeParts, resolveBirthTime, validateChart, parseBirthDate, displayBirthDate, formatBirthTimeInput, parseBirthTime, dashaStartMs, arudhaSign, resolveCharaLord, charaSignOrder, charaDuration } from "./chart-data.mjs";
 
   import { suriyayatraDivision } from "./suriyayatra.mjs";
 
@@ -1089,6 +1098,8 @@
 
   let state = null;
   let transitTime = null;
+  let transitReferenceMs = null;
+  let dashaReferenceMs;
   let transitPin = null;
   const transitTimeZone = "Asia/Bangkok";
   let activeVarga = "D1";
@@ -1371,22 +1382,14 @@
         }
       }
 
-      const nakIdx = Math.floor(lon / (360 / 27));
-      const rishka = THAI_RISHKA[nakIdx % 9];
-      const visha = getThaiVishaStatus(sign, degreesInSign);
-      const note = `${rishka} (${NAKSHATRAS[nakIdx]})${visha ? ' • ' + visha : ''}`;
+      const note = thaiPositionNote(sign, degreesInSign);
 
       return { key: bm.key, label: bm.label, thNum: bm.thNum, sign, deg, min, longitude: lon, motion, note };
     });
 
     const weekday = new Date(dateVal + "T00:00:00Z").getUTCDay();
-    const lagnaSign = bodies[0].sign;
-    const titlePrefix = personName ? `${personName} • ` : "";
-    const subtitle = `${titlePrefix}${displayBirthDate(dateVal)} ${timeVal} (UTC${tzVal >= 0 ? '+' + tzVal : tzVal}) • ${locName} • ลัคนา${SIGNS[lagnaSign].th} ${String(bodies[0].deg).padStart(2,'0')}°${String(bodies[0].min).padStart(2,'0')}'`;
-
     state = {
       name: personName,
-      subtitle,
       birthDate: dateVal,
       birthTime: timeVal,
       tz: tzVal,
@@ -1395,6 +1398,7 @@
       lon: lonVal,
       weekday,
       schemaVersion: 2,
+      dashaAnchor: state?.dashaAnchor ?? "birth-date",
       specialLagnas,
       settings: { ...settings, ayan, utc, timeZone: zone, appVersion: APP_VERSION, engineVersion: ENGINE_VERSION },
       bodies
@@ -1402,7 +1406,6 @@
 
     selectedMahaIdx = null;
     selectedVimMahaIdx = null;
-    document.getElementById("chartSubtitle").textContent = state.subtitle;
     engineStatus.textContent = "Chart calculated.";
     document.getElementById("chartSettings").hidden = false;
     document.getElementById("emptyStateBanner").style.display = "none";
@@ -1575,6 +1578,8 @@
   }
 
   function getD1Transits() {
+    transitReferenceMs = null;
+    document.getElementById("clearTransitReference").disabled = !transitTime;
     const {lat, lon} = transitPin ?? state;
     document.getElementById("transitLocation").textContent = transitPin
       ? `Transit pin · ${lat.toFixed(4)}, ${lon.toFixed(4)}` : "Transit location defaults to the birthplace.";
@@ -1614,6 +1619,7 @@
       ).join("");
       status.textContent = `Transit: ${displayBirthDate(date)} ${time} · ${utc.slice(0, 16).replace("T", " ")} UTC`
         + (choices.length > 1 ? (utc === choices[0].utc ? " · First occurrence" : " · Second occurrence") : "");
+      transitReferenceMs = instant.getTime();
       positions.hidden = false;
       checkbox.disabled = false;
       return checkbox.checked ? transit : [];
@@ -1905,7 +1911,8 @@
     if (!state) return;
     const body = state.bodies[idx];
     if (!body || !["sign", "deg", "min", "motion", "note"].includes(field)) return;
-    if (["sign", "deg", "min"].includes(field) && body[field] !== val) delete body.longitude;
+    const positionChanged = ["sign", "deg", "min"].includes(field) && body[field] !== val;
+    if (positionChanged) delete body.longitude;
     body[field] = val;
     renderEditor();
   };
@@ -1943,6 +1950,17 @@
     });
 
     const transit = getD1Transits();
+    dashaReferenceMs = transitReferenceMs ?? Date.now();
+    const lagna = state.bodies[0];
+    const name = state.name ? state.name + " • " : "";
+    const offset = (state.tz >= 0 ? "+" : "") + state.tz;
+    state.subtitle = `${name}${displayBirthDate(state.birthDate)} ${state.birthTime} (UTC${offset}) • ${state.location} • ลัคนา${SIGNS[lagna.sign].th} ${String(lagna.deg).padStart(2, "0")}°${String(lagna.min).padStart(2, "0")}′`;
+    document.getElementById("chartSubtitle").textContent = state.subtitle;
+    document.getElementById("dashaAnchor").value = state.dashaAnchor ?? "birth-date";
+    document.getElementById("dashaTiming").textContent =
+      `UTC · Clock origin ${new Date(dashaStartMs(state)).toISOString().slice(0, 16).replace("T", " ")} · ` +
+      (transitReferenceMs === null ? "Active periods at the current time" :
+        `Active periods at transit ${new Date(transitReferenceMs).toISOString().slice(0, 16).replace("T", " ")}`);
     const lagnaVargaSign = computed[0].vargaSigns[activeVarga];
     const placements = computed.map(c => ({
       key: c.key, thNum: c.thNum, motion: c.motion, deg: c.deg, min: c.min, sign: c.vargaSigns[activeVarga]
@@ -2037,26 +2055,15 @@
     const d1Map = {};
     computed.forEach(c => { d1Map[c.key] = c.vargaSigns.D1; });
 
-    function resolveStrongerLord(signIdx, lordA, lordB) {
-      const sA = d1Map[lordA], sB = d1Map[lordB];
-      if (sA === signIdx && sB !== signIdx) return { winner: lordB, reason: `${lordA} occupies own sign ${SIGNS[signIdx].en}; ${lordB} rules` };
-      if (sB === signIdx && sA !== signIdx) return { winner: lordA, reason: `${lordB} occupies own sign ${SIGNS[signIdx].en}; ${lordA} rules` };
-      const conjA = computed.filter(c => c.key !== "Lagna" && c.key !== lordA && c.vargaSigns.D1 === sA).length;
-      const conjB = computed.filter(c => c.key !== "Lagna" && c.key !== lordB && c.vargaSigns.D1 === sB).length;
-      if (conjA !== conjB) {
-        const w = conjA > conjB ? lordA : lordB;
-        return { winner: w, reason: `${w} has more conjunctions (${Math.max(conjA, conjB)} vs ${Math.min(conjA, conjB)})` };
-      }
-      const digA = (DIGNITIES[lordA].exalt === sA || DIGNITIES[lordA].own.includes(sA)) ? 1 : 0;
-      const digB = (DIGNITIES[lordB].exalt === sB || DIGNITIES[lordB].own.includes(sB)) ? 1 : 0;
-      if (digA !== digB) {
-        const w = digA > digB ? lordA : lordB;
-        return { winner: w, reason: `${w} holds higher dignity` };
-      }
-      const degA = computed.find(c => c.key === lordA).degFloat;
-      const degB = computed.find(c => c.key === lordB).degFloat;
-      const w = degA >= degB ? lordA : lordB;
-      return { winner: w, reason: `${w} has greater degree arc (${Math.max(degA, degB).toFixed(2)}°)` };
+    function resolveStrongerLord(sign, first, second) {
+      const candidate = key => {
+        const body = computed.find(c => c.key === key);
+        const placement = d1Map[key];
+        const conjunctions = computed.filter(c => c.key !== "Lagna" && c.key !== key && c.vargaSigns.D1 === placement).length;
+        const dignified = DIGNITIES[key].exalt === placement || DIGNITIES[key].own.includes(placement);
+        return {key, sign: placement, conjunctions, dignified, arc: body.degFloat};
+      };
+      return resolveCharaLord(sign, candidate(first), candidate(second), SIGNS[sign].en);
     }
 
     const scLord = resolveStrongerLord(7, "Mars", "Ketu");
@@ -2074,12 +2081,7 @@
       const targetSign = mod12(d1Lagna + houseIdx);
       const lordName = getEffectiveLord(targetSign);
       const lordSign = d1Map[lordName];
-      const dist = mod12(lordSign - targetSign);
-      let padaSign = mod12(lordSign + dist);
-      if (padaSign === targetSign || mod12(padaSign - targetSign) === 6) {
-        padaSign = mod12(padaSign + 9);
-      }
-      return padaSign;
+      return arudhaSign(targetSign, lordSign);
     }
 
     const padas = [
@@ -2111,25 +2113,21 @@
     }).join("");
 
     const ninthFromLagna = mod12(d1Lagna + 8);
-    const isDirect = [0, 1, 2, 6, 7, 8].includes(ninthFromLagna);
+    const order = charaSignOrder(d1Lagna);
+    const isDirect = order[1] === mod12(d1Lagna + 1);
     document.getElementById("dashaRuleBadge").textContent =
       `ศุภะ (9th): ${SIGNS[ninthFromLagna].th} (${isDirect ? 'Direct / Savya' : 'Reverse / Apasavya'})`;
 
-    const birthDateObj = new Date(state.birthDate);
-    let cursorMs = birthDateObj.getTime();
+    let cursorMs = dashaStartMs(state);
     const MS_PER_YEAR = 365.2425 * 24 * 3600 * 1000;
-    const nowMs = Date.now();
+    const nowMs = dashaReferenceMs;
 
     cachedCharaPeriods = [];
     for (let i = 0; i < 12; i++) {
-      const sIdx = isDirect ? mod12(d1Lagna + i) : mod12(d1Lagna - i);
+      const sIdx = order[i];
       const lordName = getEffectiveLord(sIdx);
       const lordSign = d1Map[lordName];
-      const signIsSavya = [0, 1, 2, 6, 7, 8].includes(sIdx);
-      let years = signIsSavya ? mod12(lordSign - sIdx) : mod12(sIdx - lordSign);
-      if (years === 0) years = 12;
-      if (DIGNITIES[lordName].exalt === lordSign) years = Math.min(12, years + 1);
-      if (DIGNITIES[lordName].debil === lordSign) years = Math.max(1, years - 1);
+      const years = charaDuration(sIdx, lordSign, DIGNITIES[lordName].exalt === lordSign, DIGNITIES[lordName].debil === lordSign);
 
       const startMs = cursorMs;
       const endMs = cursorMs + years * MS_PER_YEAR;
@@ -2230,12 +2228,12 @@
     document.getElementById("vimBalanceBadge").textContent =
       `Moon: ${NAKSHATRAS[nakIdx]} P${pada} (${startLord.key} Bal: ${balanceYears.toFixed(2)}y)`;
 
-    const birthDateObj = new Date(state.birthDate);
+    const birthMs = dashaStartMs(state);
     const MS_PER_YEAR = 365.2425 * 24 * 3600 * 1000;
-    const nowMs = Date.now();
+    const nowMs = dashaReferenceMs;
 
     cachedVimPeriods = [];
-    let cursorMs = birthDateObj.getTime();
+    let cursorMs = birthMs;
 
     for (let step = 0; step < 10; step++) {
       const lordIdx = (startLordIdx + step) % 9;
@@ -2254,12 +2252,12 @@
         const bYears = (fullYears * bLordObj.years) / 120.0;
         const bEndMs = bCursorMs + bYears * MS_PER_YEAR;
 
-        if (bEndMs > birthDateObj.getTime() + 1) {
+        if (bEndMs > birthMs + 1) {
           bhuktis.push({
             lord: bLordObj,
             years: bYears,
             fullStartMs: bCursorMs,
-            startMs: Math.max(bCursorMs, birthDateObj.getTime()),
+            startMs: Math.max(bCursorMs, birthMs),
             endMs: bEndMs
           });
         }
@@ -2359,7 +2357,7 @@
 
     const orderStart = VIM_ORDER.findIndex(lord => lord.key === lordKey);
     const span = bhukti.endMs - bhukti.fullStartMs;
-    const now = Date.now();
+    const now = dashaReferenceMs;
     const dayMs = 86400000;
     const format = ms => {
       const iso = new Date(ms).toISOString();
@@ -2387,6 +2385,12 @@
   // =========================================================================
   // VARGA VISHWA (16-CHART WEIGHTED + 20-CHART COUNT) & THAI DIAGNOSTICS
   // =========================================================================
+  function thaiPositionNote(sign, degreesInSign) {
+    const nakIdx = Math.floor((sign * 30 + degreesInSign) / (360 / 27));
+    const visha = getThaiVishaStatus(sign, degreesInSign);
+    return `${THAI_RISHKA[nakIdx % 9]} (${NAKSHATRAS[nakIdx]})${visha ? " • " + visha : ""}`;
+  }
+
   function runStrengthAndThaiAnalysis(computed) {
     const d1Map = {};
     computed.forEach(c => { d1Map[c.key] = c.vargaSigns.D1; });
@@ -2462,13 +2466,14 @@
       const nakIdx = Math.floor(totalDeg / (360 / 27));
       const pada = Math.floor((totalDeg % (360 / 27)) / (360 / 108)) + 1;
       const role = roleByGraha[c.key] || "Lagna";
-      const hasVisha = c.note.includes("พิษ");
+      const thaiNote = thaiPositionNote(c.sign, c.degFloat);
+      const hasVisha = thaiNote.includes("พิษ");
       return `
         <tr>
           <td><strong>${c.label}</strong></td>
           <td>${role}</td>
           <td class="mono">${NAKSHATRAS[nakIdx]} (Pada ${pada})</td>
-          <td>${hasVisha ? `<span class="badge b-visha">${c.note}</span>` : c.note}</td>
+          <td>${hasVisha ? `<span class="badge b-visha">${thaiNote}</span>` : thaiNote}</td>
         </tr>
       `;
     }).join("");
@@ -2531,7 +2536,6 @@
         ? "suriyayatra"
         : chart.settings?.[key] ?? defaults[key];
     }
-    document.getElementById("chartSubtitle").textContent = chart.subtitle;
     document.getElementById("chartSettings").hidden = false;
     document.getElementById("emptyStateBanner").style.display = "none";
     document.getElementById("workspaceContainer").style.display = "block";
@@ -2721,6 +2725,8 @@
 
   function applyTransitTime(date, time, utc) {
     transitTime = {date, time, utc};
+    selectedMahaIdx = null;
+    selectedVimMahaIdx = null;
     document.getElementById("showTransit").checked = true;
     recalculateAll();
   }
@@ -2752,6 +2758,20 @@
     }
   });
   document.getElementById("showTransit").addEventListener("change", () => recalculateAll());
+  document.getElementById("clearTransitReference").addEventListener("click", () => {
+    transitTime = null;
+    document.getElementById("showTransit").checked = false;
+    selectedMahaIdx = null;
+    selectedVimMahaIdx = null;
+    recalculateAll();
+  });
+  document.getElementById("dashaAnchor").addEventListener("change", event => {
+    if (!state) return;
+    state.dashaAnchor = event.currentTarget.value;
+    selectedMahaIdx = null;
+    selectedVimMahaIdx = null;
+    recalculateAll();
+  });
 
   const positionTip = document.getElementById("d1PositionTip");
   const chartWorkspace = document.getElementById("workspaceContainer");
@@ -2821,7 +2841,7 @@
   <details>
     <summary>About Fun-Hora and what’s new</summary>
     <p>Fun-Hora is a Jyotish chart workbench with Thai round and square charts, 20 vargas, Jaimini, and Vimshottari.</p>
-    <p>Version 4.2 preserves full-precision positions, resolves birth times using historical zone rules, and saves calculation settings with each chart.</p>
+    <p>Version 4.4 keeps the displayed positions and calculations in sync and links active dashas to the selected transit time.</p>
     <p>Thai province and district names and approximate centers are adapted from William J. Reynolds’s <a href="https://doi.org/10.5281/zenodo.20049930">Thailand Canonical Administrative-Names Reference</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
     <p>Chart calculations run in your browser. The map picker loads map tiles from OpenStreetMap. The optional Find button sends the location search to <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via <a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim</a>.</p>
   </details>

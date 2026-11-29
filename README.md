@@ -10,6 +10,10 @@ Fun-Hora is a browser-based Jyotish chart workbench with Thai round and square c
 
 The hosted Fun-Hora app is free for personal and commercial use. Selling Fun-Hora or copies of it is prohibited. You may share and adapt Fun-Hora’s original materials with credit and under the same terms. XALEN and other third-party materials are governed by their respective licenses. [XALEN license](LICENSE) · [Notices](NOTICE) · [Calculation methods](calculation-methods.html)
 
+## What's new in v4.4
+
+Fun-Hora keeps imported position displays aligned with exact longitude, refreshes Thai diagnostics from placements, and uses the selected transit instant for the active dashas. The Dasha clock offers both the original midnight UTC convention and the exact birth instant. [Fun-Hora changes](changes.html)
+
 ## What's new in v4.2
 
 - Planetary and ascendant longitudes keep their full precision through varga, nakshatra, and dasha calculations. The position editor displays degrees and whole minutes.

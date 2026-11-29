@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Fun-Hora 4.4
+
+- Derive displayed imported positions from stored longitude and recompute Thai diagnostics from current positions.
+- Add a saved choice of dasha clock and label the UTC origin. Charts without an explicit choice retain the birth-date clock.
+- Use the selected transit instant for active Vimshottari and Chara Dasha periods.
+- Add worked Arudha and Chara Dasha fixtures. The existing Chara convention remains in use.
+
+[Fun-Hora version history](changes.html)
+
+## XALEN Ephemeris
+
 ## [Unreleased]
 
 **Thank you** to [Vidy Atreya Uppaluru](https://github.com/vauppaluru-ctrl)

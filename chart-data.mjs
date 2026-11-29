@@ -1,5 +1,5 @@
 export const BODY_KEYS = ['Lagna', 'Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'];
-export const APP_VERSION = '4.3';
+export const APP_VERSION = '4.4';
 export const ENGINE_VERSION = '0.7.0';
 
 const HOUR = 3600000;
@@ -88,10 +88,58 @@ export function resolveBirthTime(date, time, zone, manualOffset) {
     .map(({offset, instant}) => ({offset, utc: new Date(instant).toISOString()}));
 }
 
+export function dashaStartMs(chart) {
+  if (chart.dashaAnchor === 'birth-instant') {
+    const utc = Date.parse(chart.settings?.utc);
+    if (Number.isFinite(utc)) return utc;
+    return civilTimestamp(chart.birthDate, chart.birthTime) - Math.round(chart.tz * HOUR);
+  }
+  return civilTimestamp(chart.birthDate, '00:00');
+}
+
+const mod12 = n => (n + 12) % 12;
+const savya = sign => [0, 1, 2, 6, 7, 8].includes(sign);
+
+export function arudhaSign(sign, lordSign) {
+  const reflected = mod12(lordSign + mod12(lordSign - sign));
+  if (reflected === sign) return mod12(sign + 9);
+  if (reflected === mod12(sign + 6)) return mod12(sign + 3);
+  return reflected;
+}
+
+export function resolveCharaLord(sign, first, second, signName) {
+  if ((first.sign === sign) !== (second.sign === sign)) {
+    const [occupant, alternate] = first.sign === sign ? [first, second] : [second, first];
+    return {winner: alternate.key, reason: `${occupant.key} occupies own sign ${signName}; ${alternate.key} rules`};
+  }
+  if (first.conjunctions !== second.conjunctions) {
+    const [more, fewer] = first.conjunctions > second.conjunctions ? [first, second] : [second, first];
+    return {winner: more.key, reason: `${more.key} has more conjunctions (${more.conjunctions} vs ${fewer.conjunctions})`};
+  }
+  if (first.dignified !== second.dignified) {
+    const winner = first.dignified ? first.key : second.key;
+    return {winner, reason: `${winner} holds higher dignity`};
+  }
+  const higher = first.arc >= second.arc ? first : second;
+  const reason = first.arc === second.arc ? 'equal arcs; primary lord breaks the tie' : `greater degree arc (${higher.arc.toFixed(2)}°)`;
+  return {winner: higher.key, reason: `${higher.key}: ${reason}`};
+}
+
+export function charaSignOrder(lagna) {
+  const increment = savya(mod12(lagna + 8)) ? 1 : -1;
+  return Array.from({length: 12}, (_, i) => mod12(lagna + increment * i));
+}
+
+export function charaDuration(sign, lordSign, exalted, debilitated) {
+  const years = (savya(sign) ? mod12(lordSign - sign) : mod12(sign - lordSign)) || 12;
+  return Math.max(1, Math.min(12, years + Number(exalted) - Number(debilitated)));
+}
+
 export function validateChart(chart) {
   const fail = () => { throw new Error('Invalid Fun-Hora chart file.'); };
   const integer = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
   if (!chart || ![undefined, 1, 2].includes(chart.schemaVersion) ||
+      (chart.dashaAnchor !== undefined && !['birth-date', 'birth-instant'].includes(chart.dashaAnchor)) ||
       !Array.isArray(chart.bodies) || chart.bodies.length !== BODY_KEYS.length + (chart.settings?.ayanMode === "suriyayatra" ? 1 : 0) ||
       !integer(chart.weekday, 0, 6) || !Number.isFinite(chart.tz) || Math.abs(chart.tz) > 24 ||
       !Number.isFinite(chart.lat) || Math.abs(chart.lat) > 90 ||
@@ -105,9 +153,10 @@ export function validateChart(chart) {
     if (!body || !integer(body.sign, 0, 11) || !integer(body.deg, 0, 29) ||
         !integer(body.min, 0, 59) ||
         ![body.label, body.thNum, body.motion, body.note].every(value => typeof value === 'string')) fail();
-    if (body.longitude !== undefined && (!Number.isFinite(body.longitude) ||
-        body.longitude < 0 || body.longitude >= 360 || longitudeParts(body.longitude).sign !== body.sign)) fail();
-    return body;
+    if (body.longitude === undefined) return body;
+    if (!Number.isFinite(body.longitude) || body.longitude < 0 || body.longitude >= 360) fail();
+    const {sign, deg, min} = longitudeParts(body.longitude);
+    return {...body, sign, deg, min};
   });
 
   const lagnas = chart.specialLagnas;
