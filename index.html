@@ -94,6 +94,8 @@
       align-items: center;
     }
 
+    select { max-width: 100%; }
+
     button, select, input {
       background: var(--bg-tertiary);
       color: var(--text-primary);
@@ -228,8 +230,10 @@
     }
 
     @media (max-width: 1100px) {
-      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .grid-2, .grid-4 { grid-template-columns: minmax(0, 1fr); }
     }
+
+    .grid-2 > *, .grid-4 > * { min-width: 0; }
 
     .card {
       background: var(--bg-secondary);
@@ -429,7 +433,21 @@
     .transit-fields label { display: grid; gap: 0.25rem; }
     .transit-fields input { width: 9rem; max-width: 100%; }
     .transit-cell { color: #8de4d8; font-weight: 700; }
-    .transit-table { overflow-x: auto; }
+    :root[data-text-size="large"] { font-size: 125%; --wheel-reading-width: 430px; }
+    :root[data-text-size="extra-large"] { font-size: 150%; --wheel-reading-width: 520px; }
+    .text-size-control { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5em; }
+    .text-size-control select { min-height: 44px; }
+    .toolbar, .toolbar > *, .birth-grid > *, .transit-fields > * { min-width: 0; max-width: 100%; }
+    .table-scroll { max-width: 100%; overflow-x: auto; }
+    .table-scroll:focus-visible, .thai-wheel-wrap:focus-visible { outline: 2px solid var(--accent-blue); }
+
+    @media screen {
+      .thai-wheel-wrap { overflow-x: auto; }
+      .thai-wheel-wrap svg { display: block; height: auto; min-width: var(--wheel-reading-width, 0px); }
+      .south-chart { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .rashi-header { flex-wrap: wrap; overflow-wrap: anywhere; }
+      .center-box { overflow-wrap: anywhere; }
+    }
     .wheel-drishti, .wheel-drishti-controls { display: none; }
     #workspaceContainer.show-wheel-drishti .wheel-drishti { display: inline; }
     #workspaceContainer.show-wheel-drishti .wheel-drishti-controls {
@@ -461,6 +479,14 @@
     </details>
   </div>
   <div class="toolbar">
+    <label class="text-size-control" for="textSize">
+      Text size
+      <select id="textSize">
+        <option value="standard">Standard</option>
+        <option value="large">Large</option>
+        <option value="extra-large">Extra large</option>
+      </select>
+    </label>
     <select id="ayanamshaSelect">
       <option value="suriyayatra" selected>Ayanamsha: Suriyayatra (สุริยยาตร์)</option>
       <option value="lahiri">Ayanamsha: XALEN Lahiri</option>
@@ -605,7 +631,7 @@
       <p id="transitStatus" role="status"></p>
       <details id="transitPositions" hidden>
         <summary>Exact transit positions</summary>
-        <div class="transit-table">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Exact transit positions table">
           <table>
             <thead><tr><th>Body</th><th>Sidereal position</th><th>Natal house</th></tr></thead>
             <tbody id="transitPositionsBody"></tbody>
@@ -642,18 +668,20 @@
       <div class="grid-2">
         <div id="singleChartHost"></div>
         <div>
-          <table>
-            <thead>
-              <tr>
-                <th>Body</th>
-                <th>D1 Longitude</th>
-                <th id="activeVargaColHeader">D1 Sign</th>
-                <th>Bhava (ภพ)</th>
-                <th>Dignity &amp; Rasi Drishti</th>
-              </tr>
-            </thead>
-            <tbody id="vargaTableBody"></tbody>
-          </table>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Body</th>
+                  <th>D1 Longitude</th>
+                  <th id="activeVargaColHeader">D1 Sign</th>
+                  <th>Bhava (ภพ)</th>
+                  <th>Dignity &amp; Rasi Drishti</th>
+                </tr>
+              </thead>
+              <tbody id="vargaTableBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -681,18 +709,20 @@
       <div>
         <div class="card">
           <h2><span>Jaimini Chara Karakas &amp; Karakamsha</span><span id="klBadge" class="badge b-varg">KL</span></h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Karaka</th>
-                <th>Graha</th>
-                <th>Arc</th>
-                <th>D1 (Bhava)</th>
-                <th>D9 (From KL)</th>
-              </tr>
-            </thead>
-            <tbody id="karakaTableBody"></tbody>
-          </table>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Karaka</th>
+                  <th>Graha</th>
+                  <th>Arc</th>
+                  <th>D1 (Bhava)</th>
+                  <th>D9 (From KL)</th>
+                </tr>
+              </thead>
+              <tbody id="karakaTableBody"></tbody>
+            </table>
+          </div>
           <div style="margin-top:14px;">
             <h3 style="font-size:0.88rem; color:var(--accent-sage); margin-bottom:6px;">Karakamsha (KL) &amp; Swamsha Wheel (D9 Projected from KL)</h3>
             <div id="karakamshaChartHost"></div>
@@ -701,17 +731,19 @@
 
         <div class="card">
           <h2><span>Arudha Padas (AL, A2–A11, UL) &amp; True Rasi Drishti</span></h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Pada</th>
-                <th>Domain</th>
-                <th>Sign (Bhava)</th>
-                <th>Occupants &amp; Rasi Drishti Aspects</th>
-              </tr>
-            </thead>
-            <tbody id="arudhaTableBody"></tbody>
-          </table>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pada</th>
+                  <th>Domain</th>
+                  <th>Sign (Bhava)</th>
+                  <th>Occupants &amp; Rasi Drishti Aspects</th>
+                </tr>
+              </thead>
+              <tbody id="arudhaTableBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -722,35 +754,39 @@
             <span id="dashaRuleBadge" class="badge b-own">Direction</span>
           </h2>
           <div class="info-note" id="dualLordLog">Dual-Lord Strength Arbitration: Computing...</div>
-          <table>
-            <thead>
-              <tr>
-                <th>Mahadasha</th>
-                <th>Bhava</th>
-                <th>Lord Used</th>
-                <th>Years</th>
-                <th>Period</th>
-                <th>Occupants</th>
-              </tr>
-            </thead>
-            <tbody id="charaDashaBody"></tbody>
-          </table>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mahadasha</th>
+                  <th>Bhava</th>
+                  <th>Lord Used</th>
+                  <th>Years</th>
+                  <th>Period</th>
+                  <th>Occupants</th>
+                </tr>
+              </thead>
+              <tbody id="charaDashaBody"></tbody>
+            </table>
+          </div>
         </div>
 
         <div class="card">
           <h2><span id="antardashaTitle">Jaimini Chara Antardasha Sub-Periods (Click any Mahadasha row above)</span></h2>
-          <table>
-            <thead>
-              <tr>
-                <th>Sub-Period (AD)</th>
-                <th>Bhava</th>
-                <th>Duration</th>
-                <th>Date Window</th>
-                <th>Occupants / Karakas</th>
-              </tr>
-            </thead>
-            <tbody id="antardashaBody"></tbody>
-          </table>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sub-Period (AD)</th>
+                  <th>Bhava</th>
+                  <th>Duration</th>
+                  <th>Date Window</th>
+                  <th>Occupants / Karakas</th>
+                </tr>
+              </thead>
+              <tbody id="antardashaBody"></tbody>
+            </table>
+          </div>
         </div>
 
         <!-- VIMSHOTTARI DASHA -->
@@ -760,39 +796,45 @@
             <span id="vimBalanceBadge" class="badge b-varg">Moon Nakshatra</span>
           </h2>
           <div class="info-note" id="vimSummaryNote">Choose a Mahadasha row to see its Bhuktis, then choose a Bhukti to see its Pratyantardashas.</div>
-          <table>
-            <thead>
-              <tr>
-                <th>Mahadasha</th>
-                <th>D1 Sign &amp; Bhava</th>
-                <th>Duration</th>
-                <th>Start Date</th>
-                <th>End Date</th>
-              </tr>
-            </thead>
-            <tbody id="vimMahaBody"></tbody>
-          </table>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mahadasha</th>
+                  <th>D1 Sign &amp; Bhava</th>
+                  <th>Duration</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                </tr>
+              </thead>
+              <tbody id="vimMahaBody"></tbody>
+            </table>
+          </div>
 
           <h3 id="vimBhuktiTitle" style="font-size:0.9rem; color:var(--accent-sage); margin:14px 0 8px 0;">Vimshottari Bhuktis (Sub-Periods)</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>MD / Bhukti</th>
-                <th>Bhukti Lord Position</th>
-                <th>Duration</th>
-                <th>Start Date</th>
-                <th>End Date</th>
-              </tr>
-            </thead>
-            <tbody id="vimBhuktiBody"></tbody>
-          </table>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
+            <table>
+              <thead>
+                <tr>
+                  <th>MD / Bhukti</th>
+                  <th>Bhukti Lord Position</th>
+                  <th>Duration</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                </tr>
+              </thead>
+              <tbody id="vimBhuktiBody"></tbody>
+            </table>
+          </div>
           <h3 id="vimPratyantarTitle" style="font-size:0.9rem; color:var(--accent-sage); margin:14px 0 8px 0;">Pratyantardasha</h3>
           <label for="vimPratyantarBhukti">Bhukti (Antardasha)</label>
           <select id="vimPratyantarBhukti"></select>
-          <table aria-labelledby="vimPratyantarTitle">
-            <thead><tr><th>Pratyantardasha lord</th><th>Days shown</th><th>Start (UTC)</th><th>End (UTC)</th></tr></thead>
-            <tbody id="vimPratyantarBody"></tbody>
-          </table>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
+            <table aria-labelledby="vimPratyantarTitle">
+              <thead><tr><th>Pratyantardasha lord</th><th>Days shown</th><th>Start (UTC)</th><th>End (UTC)</th></tr></thead>
+              <tbody id="vimPratyantarBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -804,23 +846,25 @@
       <div class="card">
         <h2><span>Classical Panchadha Maitri Varga Vishwa (16-Chart 20-Point Scale)</span></h2>
         <div class="info-note">Per BPHS convention, Varga Vishwa is computed across the 16 Shodashavarga charts (sum of weights = 20.00), while the 20-Chart Own/Exalted column includes D5, D6, D8, and D11.</div>
-        <table>
-          <thead>
-            <tr>
-              <th>Graha</th>
-              <th>Own/Exalt (16 / 20)</th>
-              <th>Varga Vishwa (/20)</th>
-              <th>Vargottama</th>
-              <th>D9 &amp; D60 Dignity</th>
-            </tr>
-          </thead>
-          <tbody id="vishwaTableBody"></tbody>
-        </table>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
+          <table>
+            <thead>
+              <tr>
+                <th>Graha</th>
+                <th>Own/Exalt (16 / 20)</th>
+                <th>Varga Vishwa (/20)</th>
+                <th>Vargottama</th>
+                <th>D9 &amp; D60 Dignity</th>
+              </tr>
+            </thead>
+            <tbody id="vishwaTableBody"></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="card">
         <h2><span>Thai Astrology Diagnostics (Taksa, Riksha &amp; Visha)</span></h2>
-        <div style="margin-bottom:10px; display:flex; gap:10px; align-items:center;">
+        <div style="margin-bottom:10px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
           <label style="font-size:0.84rem; color:var(--text-secondary);">Birth Weekday (Taksa): </label>
           <select id="weekdaySelect" onchange="recalculateAll()">
             <option value="0">Sunday (วันอาทิตย์)</option>
@@ -832,17 +876,19 @@
             <option value="6">Saturday (วันเสาร์)</option>
           </select>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Graha</th>
-              <th>Taksa Role</th>
-              <th>Nakshatra &amp; Pada</th>
-              <th>Motion / Visha Status</th>
-            </tr>
-          </thead>
-          <tbody id="thaiTableBody"></tbody>
-        </table>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
+          <table>
+            <thead>
+              <tr>
+                <th>Graha</th>
+                <th>Taksa Role</th>
+                <th>Nakshatra &amp; Pada</th>
+                <th>Motion / Visha Status</th>
+              </tr>
+            </thead>
+            <tbody id="thaiTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -854,19 +900,21 @@
         <span>Fine-Tune Computed Sidereal Longitudes</span>
         <button class="primary" onclick="recalculateAll()">Apply Edits &amp; Recalculate</button>
       </h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Body</th>
-            <th>Sign (0=Aries ... 11=Pisces)</th>
-            <th>Degrees (0–29)</th>
-            <th>Minutes (0–59)</th>
-            <th>Motion Flag</th>
-            <th>Nakshatra / Note</th>
-          </tr>
-        </thead>
-        <tbody id="editorTableBody"></tbody>
-      </table>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
+        <table>
+          <thead>
+            <tr>
+              <th>Body</th>
+              <th>Sign (0=Aries ... 11=Pisces)</th>
+              <th>Degrees (0–29)</th>
+              <th>Minutes (0–59)</th>
+              <th>Motion Flag</th>
+              <th>Nakshatra / Note</th>
+            </tr>
+          </thead>
+          <tbody id="editorTableBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -1785,7 +1833,7 @@
         <span id="${summaryId}" aria-live="polite"></span>
       </div>
       ${transit.length ? '<p class="transit-cell">Outer ring · transits</p>' : ""}
-      <div class="thai-wheel-wrap">
+      <div class="thai-wheel-wrap" tabindex="0" role="region" aria-label="${title} round wheel">
         <svg viewBox="${transit.length ? "-39 -39 578 578" : "0 0 500 500"}" width="100%" height="auto">
           <defs>
             <marker id="${markerId}" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" refX="8" refY="4" orient="auto">
@@ -2727,6 +2775,23 @@
   window.addEventListener("scroll", () => { positionTip.hidden = true; }, true);
   chartWorkspace.addEventListener("keydown", event => {
     if (event.key === "Escape") positionTip.hidden = true;
+  });
+
+  const textSize = document.getElementById("textSize");
+  try {
+    const savedTextSize = localStorage.getItem("fun-hora-text-size");
+    if (savedTextSize === "large" || savedTextSize === "extra-large") textSize.value = savedTextSize;
+  } catch {
+    // The control also works when storage is unavailable.
+  }
+  document.documentElement.dataset.textSize = textSize.value;
+  textSize.addEventListener("change", () => {
+    document.documentElement.dataset.textSize = textSize.value;
+    try {
+      localStorage.setItem("fun-hora-text-size", textSize.value);
+    } catch {
+      // Keep the current selection for this page.
+    }
   });
 
   // Initialize empty state
