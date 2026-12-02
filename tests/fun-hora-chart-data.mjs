@@ -1,4 +1,4 @@
-import {arudhaSign, charaSignOrder, charaDuration, dashaStartMs, resolveCharaLord} from "../chart-data.mjs";
+import {arudhaSign, charaSignOrder, charaDuration, dashaStartMs, resolveCharaLord, DASHA_YEAR_MS, yoginiDasha} from "../chart-data.mjs";
 import assert from 'node:assert/strict';
 import { BODY_KEYS, displayBirthDate, longitudeParts, parseBirthDate, parseBirthTime, resolveBirthTime, validateChart } from '../chart-data.mjs';
 
@@ -92,3 +92,47 @@ const mismatched = validateChart({...chart, bodies:chart.bodies.map(body=>({...b
 assert.deepEqual([mismatched.bodies[0].sign,mismatched.bodies[0].deg,mismatched.bodies[0].min], [1,15,30]);
 assert.equal(mismatched.bodies[0].longitude,45.5);
 console.log('Verified dasha clocks, matched import positions, Arudha exceptions, and Chara convention fixtures.');
+
+// Ashwini is 1 and starts Bhramari, Bharani starts Bhadrika, and a zero remainder is Sankata.
+const epoch = Date.parse('2000-01-01T00:00:00Z');
+for (const [number, name, years] of [[1, 'Bhramari', 4], [2, 'Bhadrika', 5], [3, 'Ulka', 6], [5, 'Sankata', 8], [6, 'Mangala', 1], [27, 'Ulka', 6]]) {
+  const result = yoginiDasha((number - 1) * 360 / 27, epoch);
+  assert.equal(result.nakshatra, number - 1);
+  assert.equal(result.periods[0].yogini.name, name);
+  assert.equal(result.birthBalanceYears, years);
+  assert.equal(result.periods[0].endMs, epoch + years * DASHA_YEAR_MS);
+}
+for (let index = 1; index < 27; index++) {
+  const boundary = index * 360 / 27;
+  assert.equal(yoginiDasha(boundary - 1e-8, epoch).nakshatra, index - 1);
+  assert.equal(yoginiDasha(boundary, epoch).nakshatra, index);
+  assert.equal(yoginiDasha(boundary + 1e-8, epoch).nakshatra, index);
+}
+assert.equal(yoginiDasha(359.999999, epoch).nakshatra, 26);
+
+// A full Ulka period starts with its own six-weight Antardasha, lasting one year.
+const fullUlka = yoginiDasha(2 * 360 / 27, epoch).periods[0];
+assert.equal(fullUlka.subperiods[0].yogini.name, 'Ulka');
+assert.equal(fullUlka.subperiods[0].endMs - epoch, DASHA_YEAR_MS);
+assert.equal(fullUlka.subperiods.length, 8);
+
+// Moon halfway through Krittika leaves three years of Ulka. Only unfinished subperiods appear.
+const halfUlka = yoginiDasha(2.5 * 360 / 27, epoch);
+assert(Math.abs(halfUlka.birthBalanceYears - 3) < 1e-12);
+assert.deepEqual(halfUlka.periods[0].subperiods.map(p => p.yogini.name),
+  ['Sankata', 'Mangala', 'Pingala', 'Dhanya', 'Bhramari', 'Bhadrika']);
+assert.equal(halfUlka.periods[0].subperiods[0].startMs, epoch);
+assert.equal(halfUlka.periods[0].endMs, epoch + 3 * DASHA_YEAR_MS);
+assert.equal(halfUlka.periods[8].yogini.name, 'Ulka');
+assert.equal(halfUlka.periods[8].startMs, epoch + 33 * DASHA_YEAR_MS);
+for (const [index, period] of halfUlka.periods.entries()) {
+  if (index > 0) assert.equal(period.startMs, halfUlka.periods[index - 1].endMs);
+  assert.equal(period.startMs, period.subperiods[0].startMs);
+  assert.equal(period.endMs, period.subperiods.at(-1).endMs);
+  for (let sub = 1; sub < period.subperiods.length; sub++) {
+    assert.equal(period.subperiods[sub].startMs, period.subperiods[sub - 1].endMs);
+  }
+}
+assert.equal(yoginiDasha(37.8, epoch + 27300000).periods[0].endMs -
+  yoginiDasha(37.8, epoch).periods[0].endMs, 27300000);
+console.log('Verified Yogini starting-lord mapping, nakshatra boundaries, weighted subperiods, birth clipping, and cycle continuity.');

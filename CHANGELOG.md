@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Fun-Hora 4.5
+
+- Add the 36-year Yogini Dasha cycle, birth balance, Mahadasha selector, and Antardasha dates.
+- Use the shared dasha clock and transit reference for Yogini highlights.
+- Verify nakshatra boundaries, birth clipping, and period continuity with worked tests.
+
 ## Fun-Hora 4.4
 
 - Derive displayed imported positions from stored longitude and recompute Thai diagnostics from current positions.

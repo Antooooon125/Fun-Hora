@@ -467,7 +467,7 @@
 
 <header>
   <div>
-    <h1>Fun-Hora <span style="font-size:0.75rem; color:var(--accent-gold);">v4.4</span></h1>
+    <h1>Fun-Hora <span style="font-size:0.75rem; color:var(--accent-gold);">v4.5</span></h1>
     <p>Jyotish charts · 20 vargas · Jaimini · Vimshottari</p>
     <p>Developed in part by <strong>Amnuayvit Thitibordin</strong>. Free for personal and commercial use. Resale is prohibited.</p>
     <p><strong>Work in progress.</strong> Calculations and displays may contain errors.</p>
@@ -652,7 +652,7 @@
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('tab-vargas', this)">1. Divisional Charts (All 20 D-Charts)</button>
     <button class="tab-btn" onclick="switchTab('tab-grid', this)">2. Core 4-Chart Grid (D1 • D9 • D10 • D24)</button>
-    <button class="tab-btn" onclick="switchTab('tab-jaimini', this)">3. Jaimini &amp; Vimshottari Dasha</button>
+    <button class="tab-btn" onclick="switchTab('tab-jaimini', this)">3. Jaimini &amp; Dashas</button>
     <button class="tab-btn" onclick="switchTab('tab-strength', this)">4. Panchadha Maitri Varga Vishwa &amp; Thai Taksa/Visha</button>
     <button class="tab-btn" onclick="switchTab('tab-editor', this)">5. Fine-Tune Longitudes</button>
   </div>
@@ -704,7 +704,7 @@
     </div>
   </div>
 
-  <!-- TAB 3: JAIMINI & VIMSHOTTARI SYSTEM -->
+  <!-- TAB 3: JAIMINI & DASHAS -->
   <div id="tab-jaimini" class="panel">
     <section class="card" aria-label="Dasha timing">
       <label for="dashaAnchor">Dasha clock</label>
@@ -714,6 +714,20 @@
       </select>
       <p id="dashaTiming"></p>
     </section>
+    <details class="card" id="yoginiPanel">
+      <summary>Yogini Dasha (โยคินีทศา) · 36-year cycle</summary>
+      <p id="yoginiBirthBalance"></p>
+      <p id="yoginiActive" aria-live="polite"></p>
+      <label for="yoginiPeriod">Mahadasha</label>
+      <select id="yoginiPeriod"></select>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Yogini Antardasha table">
+        <table>
+          <caption>Yogini Antardashas (UTC)</caption>
+          <thead><tr><th scope="col">Yogini</th><th scope="col">Planet</th><th scope="col">Days shown</th><th scope="col">Start UTC</th><th scope="col">End UTC</th></tr></thead>
+          <tbody id="yoginiAntardashaBody"></tbody>
+        </table>
+      </div>
+    </details>
     <div class="grid-2">
       <div>
         <div class="card">
@@ -929,7 +943,7 @@
 </div>
 
 <script type="module">
-  import { APP_VERSION, ENGINE_VERSION, longitudeParts, resolveBirthTime, validateChart, parseBirthDate, displayBirthDate, formatBirthTimeInput, parseBirthTime, dashaStartMs, arudhaSign, resolveCharaLord, charaSignOrder, charaDuration } from "./chart-data.mjs";
+  import { APP_VERSION, ENGINE_VERSION, longitudeParts, resolveBirthTime, validateChart, parseBirthDate, displayBirthDate, formatBirthTimeInput, parseBirthTime, dashaStartMs, arudhaSign, resolveCharaLord, charaSignOrder, charaDuration, DASHA_YEAR_MS, yoginiDasha } from "./chart-data.mjs";
 
   import { suriyayatraDivision } from "./suriyayatra.mjs";
 
@@ -2001,8 +2015,57 @@
 
     runJaiminiAnalysis(computed);
     runVimshottariAnalysis(computed);
+    runYoginiAnalysis(computed.find(body => body.key === "Moon"));
     runStrengthAndThaiAnalysis(computed);
   };
+
+  const yoginiPeriod = document.getElementById("yoginiPeriod");
+  let yoginiPeriods = [];
+  let yoginiContext;
+
+  function renderYoginiAntardashas() {
+    const period = yoginiPeriods[Number(yoginiPeriod.value)];
+    const dateTime = ms => {
+      const iso = new Date(ms).toISOString();
+      return displayBirthDate(iso.slice(0, 10)) + " " + iso.slice(11, 16);
+    };
+    document.getElementById("yoginiAntardashaBody").innerHTML = period.subperiods.map(sub => {
+      const active = sub.startMs <= dashaReferenceMs && dashaReferenceMs < sub.endMs;
+      return `<tr class="${active ? "selected-dasha" : ""}">
+        <td>${sub.yogini.name} ${active ? '<span class="badge b-exalt">Active</span>' : ""}</td>
+        <td>${sub.yogini.lord}</td>
+        <td>${((sub.endMs - sub.startMs) / 86400000).toFixed(2)}</td>
+        <td class="mono">${dateTime(sub.startMs)}</td>
+        <td class="mono">${dateTime(sub.endMs)}</td>
+      </tr>`;
+    }).join("");
+  }
+
+  function runYoginiAnalysis(moon) {
+    const longitude = moon.longitude ?? (moon.sign * 30 + moon.degFloat);
+    const birthMs = dashaStartMs(state);
+    const result = yoginiDasha(longitude, birthMs);
+    yoginiPeriods = result.periods;
+    const containsReference = period => period.startMs <= dashaReferenceMs && dashaReferenceMs < period.endMs;
+    const activeIndex = yoginiPeriods.findIndex(containsReference);
+    const major = yoginiPeriods[activeIndex];
+    const sub = major?.subperiods.find(containsReference);
+    const context = [longitude, birthMs, transitReferenceMs, activeIndex].join("|");
+    const selected = context === yoginiContext ? yoginiPeriod.value : String(Math.max(0, activeIndex));
+    yoginiContext = context;
+    yoginiPeriod.innerHTML = yoginiPeriods.map((period, index) => {
+      const start = displayBirthDate(new Date(period.startMs).toISOString().slice(0, 10));
+      const end = displayBirthDate(new Date(period.endMs).toISOString().slice(0, 10));
+      return `<option value="${index}">${period.yogini.name} (${period.yogini.lord}) · ${start}–${end}</option>`;
+    }).join("");
+    yoginiPeriod.value = selected;
+    document.getElementById("yoginiBirthBalance").textContent =
+      `Birth Moon ${NAKSHATRAS[result.nakshatra]} · ${result.birthYogini.name} (${result.birthYogini.lord}) · ${result.birthBalanceYears.toFixed(2)} years remaining at birth`;
+    document.getElementById("yoginiActive").textContent = sub
+      ? `Active · ${major.yogini.name} (${major.yogini.lord}) → ${sub.yogini.name} (${sub.yogini.lord})`
+      : "The reference time is outside the displayed periods.";
+    renderYoginiAntardashas();
+  }
 
   function runJaiminiAnalysis(computed) {
     const kMode = parseInt(document.getElementById("karakaModeSelect").value, 10);
@@ -2119,7 +2182,6 @@
       `ศุภะ (9th): ${SIGNS[ninthFromLagna].th} (${isDirect ? 'Direct / Savya' : 'Reverse / Apasavya'})`;
 
     let cursorMs = dashaStartMs(state);
-    const MS_PER_YEAR = 365.2425 * 24 * 3600 * 1000;
     const nowMs = dashaReferenceMs;
 
     cachedCharaPeriods = [];
@@ -2130,11 +2192,11 @@
       const years = charaDuration(sIdx, lordSign, DIGNITIES[lordName].exalt === lordSign, DIGNITIES[lordName].debil === lordSign);
 
       const startMs = cursorMs;
-      const endMs = cursorMs + years * MS_PER_YEAR;
+      const endMs = cursorMs + years * DASHA_YEAR_MS;
       cursorMs = endMs;
 
       const adDirect = [0, 1, 2, 6, 7, 8].includes(sIdx);
-      const subMs = (years * MS_PER_YEAR) / 12;
+      const subMs = (years * DASHA_YEAR_MS) / 12;
       const antardashas = [];
       for (let j = 1; j <= 12; j++) {
         const adSign = adDirect ? mod12(sIdx + j) : mod12(sIdx - j);
@@ -2229,7 +2291,6 @@
       `Moon: ${NAKSHATRAS[nakIdx]} P${pada} (${startLord.key} Bal: ${balanceYears.toFixed(2)}y)`;
 
     const birthMs = dashaStartMs(state);
-    const MS_PER_YEAR = 365.2425 * 24 * 3600 * 1000;
     const nowMs = dashaReferenceMs;
 
     cachedVimPeriods = [];
@@ -2241,8 +2302,8 @@
       const fullYears = lordObj.years;
       const actualYears = step === 0 ? balanceYears : fullYears;
 
-      const endMs = cursorMs + actualYears * MS_PER_YEAR;
-      const fullStartMs = endMs - fullYears * MS_PER_YEAR;
+      const endMs = cursorMs + actualYears * DASHA_YEAR_MS;
+      const fullStartMs = endMs - fullYears * DASHA_YEAR_MS;
 
       const bhuktis = [];
       let bCursorMs = fullStartMs;
@@ -2250,7 +2311,7 @@
         const bLordIdx = (lordIdx + bStep) % 9;
         const bLordObj = VIM_ORDER[bLordIdx];
         const bYears = (fullYears * bLordObj.years) / 120.0;
-        const bEndMs = bCursorMs + bYears * MS_PER_YEAR;
+        const bEndMs = bCursorMs + bYears * DASHA_YEAR_MS;
 
         if (bEndMs > birthMs + 1) {
           bhuktis.push({
@@ -2722,6 +2783,7 @@
   });
 
   document.getElementById("vimPratyantarBhukti").addEventListener("change", renderVimPratyantardashas);
+  yoginiPeriod.addEventListener("change", renderYoginiAntardashas);
 
   function applyTransitTime(date, time, utc) {
     transitTime = {date, time, utc};
@@ -2841,7 +2903,7 @@
   <details>
     <summary>About Fun-Hora and what’s new</summary>
     <p>Fun-Hora is a Jyotish chart workbench with Thai round and square charts, 20 vargas, Jaimini, and Vimshottari.</p>
-    <p>Version 4.4 keeps the displayed positions and calculations in sync and links active dashas to the selected transit time.</p>
+    <p>Version 4.5 adds Yogini Dasha and its eight sub-periods to the shared dasha timeline.</p>
     <p>Thai province and district names and approximate centers are adapted from William J. Reynolds’s <a href="https://doi.org/10.5281/zenodo.20049930">Thailand Canonical Administrative-Names Reference</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
     <p>Chart calculations run in your browser. The map picker loads map tiles from OpenStreetMap. The optional Find button sends the location search to <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via <a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim</a>.</p>
   </details>

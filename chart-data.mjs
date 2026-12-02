@@ -1,5 +1,5 @@
 export const BODY_KEYS = ['Lagna', 'Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'];
-export const APP_VERSION = '4.4';
+export const APP_VERSION = '4.5';
 export const ENGINE_VERSION = '0.7.0';
 
 const HOUR = 3600000;
@@ -95,6 +95,57 @@ export function dashaStartMs(chart) {
     return civilTimestamp(chart.birthDate, chart.birthTime) - Math.round(chart.tz * HOUR);
   }
   return civilTimestamp(chart.birthDate, '00:00');
+}
+
+export const DASHA_YEAR_MS = 365.2425 * 24 * HOUR;
+
+const YOGINIS = [
+  {name: 'Mangala', lord: 'Moon', years: 1},
+  {name: 'Pingala', lord: 'Sun', years: 2},
+  {name: 'Dhanya', lord: 'Jupiter', years: 3},
+  {name: 'Bhramari', lord: 'Mars', years: 4},
+  {name: 'Bhadrika', lord: 'Mercury', years: 5},
+  {name: 'Ulka', lord: 'Saturn', years: 6},
+  {name: 'Siddha', lord: 'Venus', years: 7},
+  {name: 'Sankata', lord: 'Rahu', years: 8}
+];
+const YOGINI_CYCLE_YEARS = 36;
+
+export function yoginiDasha(moonLongitude, birthMs) {
+  // Use each nakshatra's exact 360° / 27 interval, counting Ashwini as 1.
+  let nakshatra = Math.min(26, Math.floor(moonLongitude * 27 / 360));
+  if (nakshatra > 0 && moonLongitude < nakshatra * 360 / 27) nakshatra--;
+  if (nakshatra < 26 && moonLongitude >= (nakshatra + 1) * 360 / 27) nakshatra++;
+  const elapsedFraction = (moonLongitude - nakshatra * 360 / 27) * 27 / 360;
+  // Remainder 1 means Mangala; remainder 0 means Sankata.
+  const first = (nakshatra + 3) % YOGINIS.length;
+  const elapsedYears = YOGINIS[first].years * elapsedFraction;
+  const timeAt = years => birthMs + Math.round((years - elapsedYears) * DASHA_YEAR_MS);
+
+  let yearsFromCycleStart = 0;
+  const periods = [];
+  // Four passes provide complete selectable periods through at least age 120.
+  for (let step = 0; step < 4 * YOGINIS.length; step++) {
+    const index = (first + step) % YOGINIS.length;
+    const yogini = YOGINIS[index];
+    const startMs = Math.max(birthMs, timeAt(yearsFromCycleStart));
+    const endMs = timeAt(yearsFromCycleStart + yogini.years);
+    const subperiods = [];
+    let weight = 0;
+    let subStartMs = startMs;
+    for (let sub = 0; sub < YOGINIS.length; sub++) {
+      const ruler = YOGINIS[(index + sub) % YOGINIS.length];
+      weight += ruler.years;
+      const subEndMs = timeAt(yearsFromCycleStart + yogini.years * weight / YOGINI_CYCLE_YEARS);
+      if (subEndMs > subStartMs) {
+        subperiods.push({yogini: ruler, startMs: subStartMs, endMs: subEndMs});
+        subStartMs = subEndMs;
+      }
+    }
+    if (endMs > startMs) periods.push({yogini, startMs, endMs, subperiods});
+    yearsFromCycleStart += yogini.years;
+  }
+  return {nakshatra, birthYogini: YOGINIS[first], birthBalanceYears: YOGINIS[first].years - elapsedYears, periods};
 }
 
 const mod12 = n => (n + 12) % 12;
