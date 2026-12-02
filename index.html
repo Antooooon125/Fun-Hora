@@ -467,7 +467,7 @@
 
 <header>
   <div>
-    <h1>Fun-Hora <span style="font-size:0.75rem; color:var(--accent-gold);">v4.5</span></h1>
+    <h1>Fun-Hora <span style="font-size:0.75rem; color:var(--accent-gold);">v4.5.1</span></h1>
     <p>Jyotish charts · 20 vargas · Jaimini · Vimshottari</p>
     <p>Developed in part by <strong>Amnuayvit Thitibordin</strong>. Free for personal and commercial use. Resale is prohibited.</p>
     <p><strong>Work in progress.</strong> Calculations and displays may contain errors.</p>
@@ -941,6 +941,20 @@
     </div>
   </div>
 </div>
+
+<script>
+  // A stale or blocked module can fail before the main app attaches its handlers.
+  (() => {
+    const status = document.getElementById("calcStatusText");
+    function reportStartupFailure() {
+      if (status.textContent === "Loading chart engine…") {
+        status.textContent = "Fun-Hora did not finish loading. Reload the page to try again.";
+      }
+    }
+    window.addEventListener("error", reportStartupFailure, {once: true});
+    window.setTimeout(reportStartupFailure, 15000);
+  })();
+</script>
 
 <script type="module">
   import { APP_VERSION, ENGINE_VERSION, longitudeParts, resolveBirthTime, validateChart, parseBirthDate, displayBirthDate, formatBirthTimeInput, parseBirthTime, dashaStartMs, arudhaSign, resolveCharaLord, charaSignOrder, charaDuration, DASHA_YEAR_MS, yoginiDasha } from "./chart-data.mjs";
