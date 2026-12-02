@@ -1,5 +1,5 @@
 export const BODY_KEYS = ['Lagna', 'Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'];
-export const APP_VERSION = '4.5.1';
+export const APP_VERSION = '4.5.2';
 export const ENGINE_VERSION = '0.7.0';
 
 const HOUR = 3600000;

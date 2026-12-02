@@ -38,10 +38,10 @@ jobs:
       - name: Stage and verify the web app
         run: |
           cp index.html calculation-methods.html changes.html ephemeris.mjs suriyayatra.mjs chart-data.mjs thai-places.json LICENSE NOTICE site/
-          node scripts/version-fun-hora-assets.mjs site "$GITHUB_SHA"
           node tests/fun-hora-chart-data.mjs
           node tests/fun-hora-suriyayatra.mjs
           node tests/fun-hora-wasm.mjs
+          node scripts/version-fun-hora-assets.mjs site "$GITHUB_SHA"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
