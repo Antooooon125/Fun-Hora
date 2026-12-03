@@ -1,5 +1,5 @@
 export const BODY_KEYS = ['Lagna', 'Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'];
-export const APP_VERSION = '4.6.0';
+export const APP_VERSION = '4.6.1';
 export const ENGINE_VERSION = '0.7.0';
 
 const HOUR = 3600000;
@@ -134,11 +134,27 @@ export function yoginiDasha(moonLongitude, birthMs) {
     let weight = 0;
     let subStartMs = startMs;
     for (let sub = 0; sub < YOGINIS.length; sub++) {
-      const ruler = YOGINIS[(index + sub) % YOGINIS.length];
+      const rulerIndex = (index + sub) % YOGINIS.length;
+      const ruler = YOGINIS[rulerIndex];
+      const fullSubStart = yearsFromCycleStart + yogini.years * weight / YOGINI_CYCLE_YEARS;
       weight += ruler.years;
       const subEndMs = timeAt(yearsFromCycleStart + yogini.years * weight / YOGINI_CYCLE_YEARS);
       if (subEndMs > subStartMs) {
-        subperiods.push({yogini: ruler, startMs: subStartMs, endMs: subEndMs});
+        const pratyantardashas = [];
+        const fullSubYears = yogini.years * ruler.years / YOGINI_CYCLE_YEARS;
+        let thirdWeight = 0;
+        let thirdStartMs = subStartMs;
+        for (let third = 0; third < YOGINIS.length; third++) {
+          const thirdRuler = YOGINIS[(rulerIndex + third) % YOGINIS.length];
+          thirdWeight += thirdRuler.years;
+          const thirdEndMs = thirdWeight === YOGINI_CYCLE_YEARS ? subEndMs
+            : timeAt(fullSubStart + fullSubYears * thirdWeight / YOGINI_CYCLE_YEARS);
+          if (thirdEndMs > thirdStartMs) {
+            pratyantardashas.push({yogini: thirdRuler, startMs: thirdStartMs, endMs: thirdEndMs});
+            thirdStartMs = thirdEndMs;
+          }
+        }
+        subperiods.push({yogini: ruler, startMs: subStartMs, endMs: subEndMs, pratyantardashas});
         subStartMs = subEndMs;
       }
     }

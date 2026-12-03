@@ -557,7 +557,7 @@
 
 <header>
   <div>
-    <h1>Fun-Hora <span style="font-size:0.75rem; color:var(--accent-gold);">v4.6.0</span></h1>
+    <h1>Fun-Hora <span style="font-size:0.75rem; color:var(--accent-gold);">v4.6.1</span></h1>
     <p>Jyotish charts · 20 vargas · Jaimini · Dashas</p>
     <p>Developed in part by <strong>Amnuayvit Thitibordin</strong>. Free for personal and commercial use. Resale is prohibited.</p>
     <p><strong>Work in progress.</strong> Calculations and displays may contain errors.</p>
@@ -2135,7 +2135,8 @@
       ...period,
       name: label(period.yogini),
       children: period.subperiods.map(sub => ({
-        ...sub, name: label(sub.yogini), context: dashaDurationDays(sub)
+        ...sub, name: label(sub.yogini), context: dashaDurationDays(sub),
+        children: sub.pratyantardashas.map(period => ({...period, name: label(period.yogini)}))
       }))
     }));
   }
@@ -2489,7 +2490,7 @@
     const bhuktis = displayedVimMahadasha.children;
     const bhukti = bhuktis.find(period => String(period.startMs) === vimBhuktiPicker.value);
     const periods = bhukti?.children ?? [];
-    document.getElementById("vimPratyantarWindow").textContent = activeDashaSystem !== "vim"
+    document.getElementById("vimPratyantarWindow").textContent = activeDashaSystem === "chara"
       ? "Pratyantardasha calculation pending."
       : periods.length ? dashaWindow(bhukti, true) : "No Pratyantardashas in this period.";
     document.getElementById("vimPratyantarPeriods").innerHTML = periods.map(period =>
@@ -2573,7 +2574,7 @@
     document.getElementById("dashaSubPeriods").innerHTML = selected.children.map(period =>
       dashaPeriodRow(period, true)
     ).join("");
-    document.getElementById("openPratyantardasha").hidden = !showVim;
+    document.getElementById("openPratyantardasha").hidden = activeDashaSystem === "chara";
     renderVimBhuktiPicker(selected);
   }
 
@@ -3140,7 +3141,7 @@
   <details>
     <summary>About Fun-Hora and what’s new</summary>
     <p>Fun-Hora is a Jyotish chart workbench with Thai round and square charts, 20 vargas, Jaimini, and Vimshottari.</p>
-    <p>Version 4.6 gives Dashas a dedicated page for Vimshottari, Yogini, and Chara.</p>
+    <p>Version 4.6.1 adds Yogini Pratyantardashas on the Dashas page.</p>
     <p>Thai province and district names and approximate centers are adapted from William J. Reynolds’s <a href="https://doi.org/10.5281/zenodo.20049930">Thailand Canonical Administrative-Names Reference</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
     <p>Chart calculations run in your browser. The map picker loads map tiles from OpenStreetMap. The optional Find button sends the location search to <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via <a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim</a>.</p>
   </details>

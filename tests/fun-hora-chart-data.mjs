@@ -115,6 +115,15 @@ const fullUlka = yoginiDasha(2 * 360 / 27, epoch).periods[0];
 assert.equal(fullUlka.subperiods[0].yogini.name, 'Ulka');
 assert.equal(fullUlka.subperiods[0].endMs - epoch, DASHA_YEAR_MS);
 assert.equal(fullUlka.subperiods.length, 8);
+assert.deepEqual(fullUlka.subperiods[0].pratyantardashas.map(period => period.yogini.name),
+  ['Ulka', 'Siddha', 'Sankata', 'Mangala', 'Pingala', 'Dhanya', 'Bhramari', 'Bhadrika']);
+assert.equal(fullUlka.subperiods[0].pratyantardashas[0].endMs, epoch + DASHA_YEAR_MS / 6);
+
+const midAntardasha = yoginiDasha((2 + 0.5 / 6) * 360 / 27, epoch).periods[0].subperiods[0];
+assert.equal(midAntardasha.yogini.name, 'Ulka');
+assert.equal(midAntardasha.pratyantardashas[0].yogini.name, 'Sankata');
+assert.equal(midAntardasha.pratyantardashas[0].startMs, epoch);
+assert.equal(midAntardasha.pratyantardashas[0].endMs, epoch + Math.round(DASHA_YEAR_MS / 12));
 
 // Moon halfway through Krittika leaves three years of Ulka. Only unfinished subperiods appear.
 const halfUlka = yoginiDasha(2.5 * 360 / 27, epoch);
@@ -131,6 +140,12 @@ for (const [index, period] of halfUlka.periods.entries()) {
   assert.equal(period.endMs, period.subperiods.at(-1).endMs);
   for (let sub = 1; sub < period.subperiods.length; sub++) {
     assert.equal(period.subperiods[sub].startMs, period.subperiods[sub - 1].endMs);
+  }
+  for (const sub of period.subperiods) {
+    const parts = sub.pratyantardashas;
+    assert.equal(parts[0].startMs, sub.startMs);
+    assert.equal(parts.at(-1).endMs, sub.endMs);
+    for (let i = 1; i < parts.length; i++) assert.equal(parts[i].startMs, parts[i - 1].endMs);
   }
 }
 assert.equal(yoginiDasha(37.8, epoch + 27300000).periods[0].endMs -

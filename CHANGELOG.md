@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Fun-Hora 4.6.1
+
+- Add Yogini Pratyantardashas and highlight the active third-level period. Preserve existing Antardasha dates and show only the usable portion of the first period at birth.
+
 ## Fun-Hora 4.6.0
 
 - Give Dashas its own page with a system picker, linked period selectors, and a return to the active chain.
