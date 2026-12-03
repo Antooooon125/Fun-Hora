@@ -275,9 +275,6 @@
       background: var(--bg-tertiary);
     }
 
-    tr.clickable-row { cursor: pointer; }
-    tr.clickable-row:hover { background: rgba(127, 166, 138, 0.12); }
-    tr.selected-dasha { background: rgba(212, 163, 89, 0.16) !important; }
 
     .mono { font-family: var(--font-mono); }
     .badge {
@@ -461,14 +458,107 @@
     #workspaceContainer.show-wheel-special-lagnas .wheel-special-lagnas { display: inline; }
     .wheel-lagna-option { display: flex; align-items: center; gap: 0.6em; min-height: 44px; width: fit-content; }
     .wheel-lagna-option input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--accent-blue); }
+    .jaimini-dasha-link { margin-bottom: 12px; }
+    .jaimini-dasha-link button, .dasha-workspace button, .dasha-workspace select { min-height: 44px; }
+    .dasha-workspace {
+      --dasha-green: #a8d6b1;
+      --dasha-muted: #bac6cf;
+      --dasha-line: #37434d;
+      max-width: 1060px;
+      margin-inline: auto;
+    }
+    .dasha-workspace [hidden] { display: none; }
+    .dasha-workspace :focus-visible, .jaimini-dasha-link :focus-visible {
+      outline: 2px solid var(--accent-sage);
+      outline-offset: 2px;
+    }
+    #dashaHeading { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.03em; margin-bottom: .55rem; }
+    .dasha-timing {
+      display: flex;
+      align-items: start;
+      flex-wrap: wrap;
+      gap: .6rem 2rem;
+      padding: .7rem .9rem;
+      border: 1px solid var(--dasha-line);
+      border-radius: 8px;
+      background: var(--bg-secondary);
+    }
+    .dasha-time-fields { display: grid; gap: .22rem; min-width: 0; }
+    .dasha-time-fields select, .dasha-time-fields input { justify-self: start; min-width: 0; max-width: 100%; }
+    .dasha-time-fields input { width: 10rem; min-height: 44px; }
+    .dasha-custom-fields { display: flex; align-items: end; flex-wrap: wrap; gap: .5rem; }
+    .dasha-custom-fields, #dashaTiming, #dashaReferenceError { flex-basis: 100%; }
+    #dashaReferenceError { color: #ffaca5; }
+    .dasha-caption { color: var(--dasha-muted); font-size: .83rem; }
+    .dasha-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: .85rem 0; }
+    .dasha-tabs button { font-size: .95rem; padding: .35rem .18rem; overflow-wrap: anywhere; }
+    .dasha-tabs button[aria-selected="true"], .dasha-period-list button[aria-pressed="true"] {
+      color: var(--dasha-green);
+      background: #24352d;
+      border-color: var(--accent-sage);
+      font-weight: 700;
+    }
+    .dasha-current {
+      background: #1a2a23;
+      border: 1px solid #5b7e65;
+      border-radius: 8px;
+      padding: .85rem;
+      margin-bottom: .85rem;
+    }
+    .dasha-current .dasha-caption, .dasha-active { color: var(--dasha-green); font-weight: 650; }
+    .dasha-current h3 { font-size: 1.16rem; margin: .22rem 0; }
+    #dashaActiveWindow { color: var(--dasha-muted); }
+    .dasha-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: .85rem; }
+    .dasha-branches { display: contents; }
+    .dasha-major-controls { display: flex; gap: .45rem; flex-wrap: wrap; margin-block: .4rem; }
+    .dasha-major-controls label { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem; min-width: 0; max-width: 100%; }
+    .dasha-mobile-picker { display: block; }
+    .dasha-card { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+    .dasha-card h3 { font-size: 1.03rem; }
+    .dasha-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .55rem; margin-bottom: .5rem; }
+    .dasha-browse-status { color: #f0c785; font-size: .79rem; }
+    .dasha-workspace button:disabled { opacity: .68; cursor: default; }
+    .dasha-period-list, .dasha-sub-list { list-style: none; }
+    .dasha-period-list {
+      display: grid;
+      gap: .35rem;
+      max-height: 25rem;
+      position: relative;
+      overflow-y: auto;
+      overflow-anchor: none;
+      padding: .2rem;
+    }
+    .dasha-period-list button { text-align: start; width: 100%; white-space: normal; overflow-wrap: anywhere; }
+    .dasha-period-list small, .dasha-sub-list small { display: block; color: var(--dasha-muted); font-size: .8rem; }
+    .dasha-current-mark { margin-inline-start: .45em; color: var(--dasha-green); font-size: .76rem; font-weight: 700; }
+    .dasha-sub-list { margin-top: .55rem; }
+    .dasha-sub-list > li { border-top: 1px solid var(--dasha-line); padding: .45rem 0; }
+    .dasha-bhukti-button { margin-bottom: .2rem; }
+    .dasha-bhukti-button[aria-pressed="true"] { border-color: var(--accent-sage); background: #24352d; }
+    #vimPratyantarBhukti { display: block; width: 100%; margin-block: .25rem .5rem; }
+    #vimPratyantarPanel { scroll-margin-block-start: .75rem; }
+    .dasha-major-controls select { max-width: 100%; }
+    .dasha-method { margin-top: .75rem; }
+    .dasha-method p { margin-top: .4rem; }
+    .dasha-method a { display: inline-block; margin-top: .4rem; color: var(--dasha-green); }
+    .dasha-method summary { cursor: pointer; color: var(--dasha-green); }
+    .dasha-anchor-label { display: block; margin-top: .65rem; margin-bottom: .2rem; }
+    @media (max-width: 650px) {
+      .dasha-grid { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+      .dasha-period-list { display: none; }
+      #dashaSubPeriods { display: none; }
+      .dasha-mobile-picker { display: block; }
+      .dasha-mobile-picker select { display: block; width: 100%; margin-top: .3rem; }
+      .dasha-tabs button { font-size: .86rem; }
+    }
   </style>
 </head>
 <body>
 
 <header>
   <div>
-    <h1>Fun-Hora <span style="font-size:0.75rem; color:var(--accent-gold);">v4.5.2</span></h1>
-    <p>Jyotish charts · 20 vargas · Jaimini · Vimshottari</p>
+    <h1>Fun-Hora <span style="font-size:0.75rem; color:var(--accent-gold);">v4.6.0</span></h1>
+    <p>Jyotish charts · 20 vargas · Jaimini · Dashas</p>
     <p>Developed in part by <strong>Amnuayvit Thitibordin</strong>. Free for personal and commercial use. Resale is prohibited.</p>
     <p><strong>Work in progress.</strong> Calculations and displays may contain errors.</p>
     <p><a href="#fun-hora-use" style="color:var(--accent-blue)">About and credit</a> · <a href="./changes.html" style="color:var(--accent-blue)">Changes</a></p>
@@ -652,9 +742,10 @@
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('tab-vargas', this)">1. Divisional Charts (All 20 D-Charts)</button>
     <button class="tab-btn" onclick="switchTab('tab-grid', this)">2. Core 4-Chart Grid (D1 • D9 • D10 • D24)</button>
-    <button class="tab-btn" onclick="switchTab('tab-jaimini', this)">3. Jaimini &amp; Dashas</button>
-    <button class="tab-btn" onclick="switchTab('tab-strength', this)">4. Panchadha Maitri Varga Vishwa &amp; Thai Taksa/Visha</button>
-    <button class="tab-btn" onclick="switchTab('tab-editor', this)">5. Fine-Tune Longitudes</button>
+    <button class="tab-btn" onclick="switchTab('tab-jaimini', this)">3. Jaimini</button>
+    <button class="tab-btn" id="openDashas" onclick="switchTab('tab-dashas', this)">4. Dashas</button>
+    <button class="tab-btn" onclick="switchTab('tab-strength', this)">5. Panchadha Maitri Varga Vishwa &amp; Thai Taksa/Visha</button>
+    <button class="tab-btn" onclick="switchTab('tab-editor', this)">6. Fine-Tune Longitudes</button>
   </div>
 
   <!-- TAB 1: ALL 20 DIVISIONAL CHARTS -->
@@ -704,30 +795,9 @@
     </div>
   </div>
 
-  <!-- TAB 3: JAIMINI & DASHAS -->
+  <!-- JAIMINI -->
   <div id="tab-jaimini" class="panel">
-    <section class="card" aria-label="Dasha timing">
-      <label for="dashaAnchor">Dasha clock</label>
-      <select id="dashaAnchor">
-        <option value="birth-date">Birth date at 00:00 UTC</option>
-        <option value="birth-instant">Exact birth instant</option>
-      </select>
-      <p id="dashaTiming"></p>
-    </section>
-    <details class="card" id="yoginiPanel">
-      <summary>Yogini Dasha (โยคินีทศา) · 36-year cycle</summary>
-      <p id="yoginiBirthBalance"></p>
-      <p id="yoginiActive" aria-live="polite"></p>
-      <label for="yoginiPeriod">Mahadasha</label>
-      <select id="yoginiPeriod"></select>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Yogini Antardasha table">
-        <table>
-          <caption>Yogini Antardashas (UTC)</caption>
-          <thead><tr><th scope="col">Yogini</th><th scope="col">Planet</th><th scope="col">Days shown</th><th scope="col">Start UTC</th><th scope="col">End UTC</th></tr></thead>
-          <tbody id="yoginiAntardashaBody"></tbody>
-        </table>
-      </div>
-    </details>
+    <p class="jaimini-dasha-link"><button type="button" id="openCharaDasha">Open Chara Dasha</button></p>
     <div class="grid-2">
       <div>
         <div class="card">
@@ -751,7 +821,8 @@
             <div id="karakamshaChartHost"></div>
           </div>
         </div>
-
+      </div>
+      <div>
         <div class="card">
           <h2><span>Arudha Padas (AL, A2–A11, UL) &amp; True Rasi Drishti</span></h2>
           <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
@@ -770,100 +841,110 @@
         </div>
       </div>
 
-      <div>
-        <div class="card">
-          <h2>
-            <span>True Jaimini Chara Dasha (9th-House Direction + Dual-Lord Arbitration)</span>
-            <span id="dashaRuleBadge" class="badge b-own">Direction</span>
-          </h2>
-          <div class="info-note" id="dualLordLog">Dual-Lord Strength Arbitration: Computing...</div>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Mahadasha</th>
-                  <th>Bhava</th>
-                  <th>Lord Used</th>
-                  <th>Years</th>
-                  <th>Period</th>
-                  <th>Occupants</th>
-                </tr>
-              </thead>
-              <tbody id="charaDashaBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2><span id="antardashaTitle">Jaimini Chara Antardasha Sub-Periods (Click any Mahadasha row above)</span></h2>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Sub-Period (AD)</th>
-                  <th>Bhava</th>
-                  <th>Duration</th>
-                  <th>Date Window</th>
-                  <th>Occupants / Karakas</th>
-                </tr>
-              </thead>
-              <tbody id="antardashaBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- VIMSHOTTARI DASHA -->
-        <div class="card">
-          <h2>
-            <span>Vimshottari Dasha (120-Year Nakshatra Cycle)</span>
-            <span id="vimBalanceBadge" class="badge b-varg">Moon Nakshatra</span>
-          </h2>
-          <div class="info-note" id="vimSummaryNote">Choose a Mahadasha row to see its Bhuktis, then choose a Bhukti to see its Pratyantardashas.</div>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Mahadasha</th>
-                  <th>D1 Sign &amp; Bhava</th>
-                  <th>Duration</th>
-                  <th>Start Date</th>
-                  <th>End Date</th>
-                </tr>
-              </thead>
-              <tbody id="vimMahaBody"></tbody>
-            </table>
-          </div>
-
-          <h3 id="vimBhuktiTitle" style="font-size:0.9rem; color:var(--accent-sage); margin:14px 0 8px 0;">Vimshottari Bhuktis (Sub-Periods)</h3>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
-            <table>
-              <thead>
-                <tr>
-                  <th>MD / Bhukti</th>
-                  <th>Bhukti Lord Position</th>
-                  <th>Duration</th>
-                  <th>Start Date</th>
-                  <th>End Date</th>
-                </tr>
-              </thead>
-              <tbody id="vimBhuktiBody"></tbody>
-            </table>
-          </div>
-          <h3 id="vimPratyantarTitle" style="font-size:0.9rem; color:var(--accent-sage); margin:14px 0 8px 0;">Pratyantardasha</h3>
-          <label for="vimPratyantarBhukti">Bhukti (Antardasha)</label>
-          <select id="vimPratyantarBhukti"></select>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable chart table">
-            <table aria-labelledby="vimPratyantarTitle">
-              <thead><tr><th>Pratyantardasha lord</th><th>Days shown</th><th>Start (UTC)</th><th>End (UTC)</th></tr></thead>
-              <tbody id="vimPratyantarBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 
-  <!-- TAB 4: VARGA VISHWA & THAI ASTROLOGY -->
+  <!-- DASHAS -->
+  <section id="tab-dashas" class="panel dasha-workspace" aria-labelledby="dashaHeading">
+    <h2 id="dashaHeading" tabindex="-1">Dashas</h2>
+    <form class="dasha-timing" id="dashaReferenceForm" aria-label="Shared Dasha timing">
+      <div class="dasha-time-fields">
+        <label for="dashaReferenceMode">View periods on</label>
+        <select id="dashaReferenceMode" aria-describedby="dashaTransitHint">
+          <option value="now">Now</option>
+          <option value="transit" id="dashaTransitOption" disabled>Use D1 transit time</option>
+          <option value="custom">Choose date and time</option>
+        </select>
+        <p class="dasha-caption" id="dashaTransitHint">Show a calculated D1 transit to link its time.</p>
+      </div>
+      <div class="dasha-time-fields">
+        <label for="dashaDisplayZone">Display time zone</label>
+        <select id="dashaDisplayZone">
+          <option value="Asia/Bangkok">Bangkok</option>
+          <option value="UTC">UTC</option>
+        </select>
+      </div>
+      <div class="dasha-custom-fields" id="dashaCustomFields" hidden>
+        <div class="dasha-time-fields">
+          <label for="dashaCustomDate">Date (DD/MM/YYYY)</label>
+          <input id="dashaCustomDate" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY">
+        </div>
+        <div class="dasha-time-fields">
+          <label for="dashaCustomTime">Time (24-hour Bangkok)</label>
+          <input id="dashaCustomTime" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM">
+        </div>
+        <button type="submit">Apply</button>
+      </div>
+      <p id="dashaReferenceError" role="alert" hidden></p>
+      <p id="dashaTiming"></p>
+    </form>
+    <div id="dashaView">
+      <section class="dasha-current" aria-labelledby="dashaActiveTitle" aria-live="polite">
+        <div class="dasha-card-head">
+          <p class="dasha-caption" id="dashaActiveSystem"></p>
+          <button id="dashaReturnActive" type="button">Return to active</button>
+        </div>
+        <h3 id="dashaActiveTitle"></h3>
+        <p id="dashaActiveWindow"></p>
+      </section>
+      <div class="dasha-grid">
+        <section class="card dasha-card" aria-labelledby="dashaMainTitle">
+          <div class="dasha-card-head">
+            <h3 id="dashaMainTitle">Mahadasha</h3>
+          </div>
+          <div class="dasha-major-controls">
+            <label for="dashaSystemPicker">Dasha system
+              <select id="dashaSystemPicker">
+                <option value="vim">Vimshottari</option>
+                <option value="yogini">Yogini</option>
+                <option value="chara">Chara</option>
+              </select>
+            </label>
+            <label for="dashaPeriodPicker">Browse Mahadashas
+              <select id="dashaPeriodPicker"></select>
+            </label>
+          </div>
+          <ul class="dasha-period-list" id="dashaMainPeriods"></ul>
+        </section>
+        <div class="dasha-branches">
+          <section class="card dasha-card" aria-labelledby="dashaSubTitle">
+            <div class="dasha-card-head">
+              <h3 id="dashaSubTitle"></h3>
+              <button id="openPratyantardasha" type="button" hidden>Go to Pratyantardasha</button>
+            </div>
+            <div class="dasha-card-head">
+              <p class="dasha-caption" id="dashaBrowsingPeriod"></p>
+              <p class="dasha-browse-status" id="dashaBrowseStatus"></p>
+            </div>
+            <p class="dasha-caption" id="dashaBrowsingWindow"></p>
+            <p class="dasha-caption" id="dashaMainContext"></p>
+            <label for="vimPratyantarBhukti">Browse Antardashas (Bhuktis)</label>
+            <select id="vimPratyantarBhukti" aria-controls="vimPratyantarPeriods"></select>
+            <ol class="dasha-sub-list" id="dashaSubPeriods"></ol>
+          </section>
+          <section class="card dasha-card" id="vimPratyantarPanel" aria-labelledby="vimPratyantarTitle">
+            <div class="dasha-card-head"><h3 id="vimPratyantarTitle" tabindex="-1">Pratyantardasha</h3></div>
+            <p class="dasha-caption" id="vimPratyantarWindow" aria-live="polite"></p>
+            <ol class="dasha-sub-list" id="vimPratyantarPeriods"></ol>
+          </section>
+        </div>
+      </div>
+      <details class="card dasha-method" id="dashaMethod">
+        <summary>Calculation details</summary>
+        <p id="dashaMethodNote"></p>
+        <p id="dashaMethodExtra" hidden></p>
+        <label class="dasha-anchor-label" for="dashaAnchor">When the timeline starts</label>
+        <select id="dashaAnchor" aria-describedby="dashaClockOrigin">
+          <option value="birth-date">Birth date at 00:00 UTC</option>
+          <option value="birth-instant">Exact birth instant</option>
+        </select>
+        <p class="dasha-caption" id="dashaClockOrigin"></p>
+        <a id="dashaMethodLink" href="./calculation-methods.html">Fun-Hora calculation guide</a>
+      </details>
+    </div>
+  </section>
+
+  <!-- VARGA VISHWA & THAI ASTROLOGY -->
   <div id="tab-strength" class="panel">
     <div class="grid-2">
       <div class="card">
@@ -1128,13 +1209,28 @@
   let transitTime = null;
   let transitReferenceMs = null;
   let dashaReferenceMs;
+  let dashaReferenceMode = "now";
+  let customDashaReferenceMs;
   let transitPin = null;
   const transitTimeZone = "Asia/Bangkok";
   let activeVarga = "D1";
-  let selectedMahaIdx = null;
-  let selectedVimMahaIdx = null;
-  let cachedCharaPeriods = [];
-  let cachedVimPeriods = [];
+  const dashaSystems = {
+    vim: {label: "Vimshottari · 120-year cycle", subLabel: "Vimshottari Bhuktis", guide: "#vimshottari-pratyantardasha"},
+    yogini: {label: "Yogini (โยคินีทศา) · 36-year cycle", subLabel: "Antardashas", guide: "#yogini-dasha"},
+    chara: {label: "Chara Dasha · Fun-Hora convention", subLabel: "Antardashas", guide: "#chara-dasha"}
+  };
+  let activeDashaSystem = "vim";
+  const dashaSelections = new Map();
+  const dashaModePicker = document.getElementById("dashaReferenceMode");
+  const dashaZonePicker = document.getElementById("dashaDisplayZone");
+  const vimBhuktiPicker = document.getElementById("vimPratyantarBhukti");
+  let selectedVimBhuktiMs = null;
+  let displayedVimMahadasha;
+
+  function resetDashaSelections() {
+    dashaSelections.clear();
+    selectedVimBhuktiMs = null;
+  }
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -1252,13 +1348,13 @@
     state = null;
     transitTime = null;
     transitPin = null;
+    resetDashaReference();
     document.getElementById("showTransit").checked = false;
     document.getElementById("inZone").value = "";
     document.getElementById("birthOccurrenceField").hidden = true;
     document.getElementById("chartSettings").hidden = true;
     occurrenceKey = "";
-    selectedMahaIdx = null;
-    selectedVimMahaIdx = null;
+    resetDashaSelections();
     document.getElementById("inName").value = "";
     document.getElementById("inDate").value = "";
     document.getElementById("birthDateCalendar").value = "";
@@ -1432,8 +1528,7 @@
       bodies
     };
 
-    selectedMahaIdx = null;
-    selectedVimMahaIdx = null;
+    resetDashaSelections();
     engineStatus.textContent = "Chart calculated.";
     document.getElementById("chartSettings").hidden = false;
     document.getElementById("emptyStateBanner").style.display = "none";
@@ -1978,17 +2073,13 @@
     });
 
     const transit = getD1Transits();
-    dashaReferenceMs = transitReferenceMs ?? Date.now();
+    updateDashaReference();
     const lagna = state.bodies[0];
     const name = state.name ? state.name + " • " : "";
     const offset = (state.tz >= 0 ? "+" : "") + state.tz;
     state.subtitle = `${name}${displayBirthDate(state.birthDate)} ${state.birthTime} (UTC${offset}) • ${state.location} • ลัคนา${SIGNS[lagna.sign].th} ${String(lagna.deg).padStart(2, "0")}°${String(lagna.min).padStart(2, "0")}′`;
     document.getElementById("chartSubtitle").textContent = state.subtitle;
-    document.getElementById("dashaAnchor").value = state.dashaAnchor ?? "birth-date";
-    document.getElementById("dashaTiming").textContent =
-      `UTC · Clock origin ${new Date(dashaStartMs(state)).toISOString().slice(0, 16).replace("T", " ")} · ` +
-      (transitReferenceMs === null ? "Active periods at the current time" :
-        `Active periods at transit ${new Date(transitReferenceMs).toISOString().slice(0, 16).replace("T", " ")}`);
+    renderDashaTiming();
     const lagnaVargaSign = computed[0].vargaSigns[activeVarga];
     const placements = computed.map(c => ({
       key: c.key, thNum: c.thNum, motion: c.motion, deg: c.deg, min: c.min, sign: c.vargaSigns[activeVarga]
@@ -2030,55 +2121,23 @@
     runJaiminiAnalysis(computed);
     runVimshottariAnalysis(computed);
     runYoginiAnalysis(computed.find(body => body.key === "Moon"));
+    renderDasha();
     runStrengthAndThaiAnalysis(computed);
   };
 
-  const yoginiPeriod = document.getElementById("yoginiPeriod");
-  let yoginiPeriods = [];
-  let yoginiContext;
-
-  function renderYoginiAntardashas() {
-    const period = yoginiPeriods[Number(yoginiPeriod.value)];
-    const dateTime = ms => {
-      const iso = new Date(ms).toISOString();
-      return displayBirthDate(iso.slice(0, 10)) + " " + iso.slice(11, 16);
-    };
-    document.getElementById("yoginiAntardashaBody").innerHTML = period.subperiods.map(sub => {
-      const active = sub.startMs <= dashaReferenceMs && dashaReferenceMs < sub.endMs;
-      return `<tr class="${active ? "selected-dasha" : ""}">
-        <td>${sub.yogini.name} ${active ? '<span class="badge b-exalt">Active</span>' : ""}</td>
-        <td>${sub.yogini.lord}</td>
-        <td>${((sub.endMs - sub.startMs) / 86400000).toFixed(2)}</td>
-        <td class="mono">${dateTime(sub.startMs)}</td>
-        <td class="mono">${dateTime(sub.endMs)}</td>
-      </tr>`;
-    }).join("");
-  }
-
   function runYoginiAnalysis(moon) {
     const longitude = moon.longitude ?? (moon.sign * 30 + moon.degFloat);
-    const birthMs = dashaStartMs(state);
-    const result = yoginiDasha(longitude, birthMs);
-    yoginiPeriods = result.periods;
-    const containsReference = period => period.startMs <= dashaReferenceMs && dashaReferenceMs < period.endMs;
-    const activeIndex = yoginiPeriods.findIndex(containsReference);
-    const major = yoginiPeriods[activeIndex];
-    const sub = major?.subperiods.find(containsReference);
-    const context = [longitude, birthMs, transitReferenceMs, activeIndex].join("|");
-    const selected = context === yoginiContext ? yoginiPeriod.value : String(Math.max(0, activeIndex));
-    yoginiContext = context;
-    yoginiPeriod.innerHTML = yoginiPeriods.map((period, index) => {
-      const start = displayBirthDate(new Date(period.startMs).toISOString().slice(0, 10));
-      const end = displayBirthDate(new Date(period.endMs).toISOString().slice(0, 10));
-      return `<option value="${index}">${period.yogini.name} (${period.yogini.lord}) · ${start}–${end}</option>`;
-    }).join("");
-    yoginiPeriod.value = selected;
-    document.getElementById("yoginiBirthBalance").textContent =
-      `Birth Moon ${NAKSHATRAS[result.nakshatra]} · ${result.birthYogini.name} (${result.birthYogini.lord}) · ${result.birthBalanceYears.toFixed(2)} years remaining at birth`;
-    document.getElementById("yoginiActive").textContent = sub
-      ? `Active · ${major.yogini.name} (${major.yogini.lord}) → ${sub.yogini.name} (${sub.yogini.lord})`
-      : "The reference time is outside the displayed periods.";
-    renderYoginiAntardashas();
+    const result = yoginiDasha(longitude, dashaStartMs(state));
+    const label = yogini => yogini.name + " (" + yogini.lord + ")";
+    dashaSystems.yogini.note = "Birth Moon in " + NAKSHATRAS[result.nakshatra] + " · " +
+      label(result.birthYogini) + " · " + result.birthBalanceYears.toFixed(2) + " years remaining at birth";
+    dashaSystems.yogini.periods = result.periods.map(period => ({
+      ...period,
+      name: label(period.yogini),
+      children: period.subperiods.map(sub => ({
+        ...sub, name: label(sub.yogini), context: dashaDurationDays(sub)
+      }))
+    }));
   }
 
   function runJaiminiAnalysis(computed) {
@@ -2145,9 +2204,6 @@
 
     const scLord = resolveStrongerLord(7, "Mars", "Ketu");
     const aqLord = resolveStrongerLord(10, "Saturn", "Rahu");
-    document.getElementById("dualLordLog").innerHTML =
-      `<strong>Jaimini Dual-Lord Arbitration:</strong> พิจิก (Scorpio) &rarr; <strong>${scLord.winner}</strong> (${scLord.reason}) &nbsp;|&nbsp; กุมภ์ (Aquarius) &rarr; <strong>${aqLord.winner}</strong> (${aqLord.reason})`;
-
     function getEffectiveLord(signIdx) {
       if (signIdx === 7) return scLord.winner;
       if (signIdx === 10) return aqLord.winner;
@@ -2192,13 +2248,19 @@
     const ninthFromLagna = mod12(d1Lagna + 8);
     const order = charaSignOrder(d1Lagna);
     const isDirect = order[1] === mod12(d1Lagna + 1);
-    document.getElementById("dashaRuleBadge").textContent =
-      `ศุภะ (9th): ${SIGNS[ninthFromLagna].th} (${isDirect ? 'Direct / Savya' : 'Reverse / Apasavya'})`;
+    dashaSystems.chara.note = "Sequence from the ninth sign (" + SIGNS[ninthFromLagna].en + ") · " +
+      (isDirect ? "Direct (Savya)" : "Reverse (Apasavya)");
+    dashaSystems.chara.extra = "Co-lords · Scorpio uses " + scLord.winner + " (" + scLord.reason +
+      ") · Aquarius uses " + aqLord.winner + " (" + aqLord.reason + ")";
+    const signContext = sign => {
+      const occupants = computed
+        .filter(body => body.key !== "Lagna" && body.vargaSigns.D1 === sign)
+        .map(body => body.key).join(", ");
+      return "H" + (mod12(sign - d1Lagna) + 1) + " · " + (occupants || "No occupants");
+    };
 
     let cursorMs = dashaStartMs(state);
-    const nowMs = dashaReferenceMs;
-
-    cachedCharaPeriods = [];
+    const periods = [];
     for (let i = 0; i < 12; i++) {
       const sIdx = order[i];
       const lordName = getEffectiveLord(sIdx);
@@ -2215,73 +2277,22 @@
       for (let j = 1; j <= 12; j++) {
         const adSign = adDirect ? mod12(sIdx + j) : mod12(sIdx - j);
         antardashas.push({
-          sign: adSign,
+          name: SIGNS[adSign].en,
           startMs: startMs + (j - 1) * subMs,
           endMs: startMs + j * subMs,
-          months: years
+          context: years + " mo · " + signContext(adSign)
         });
       }
 
-      cachedCharaPeriods.push({
-        idx: i, sIdx, lordName, years, startMs, endMs, antardashas
+      periods.push({
+        name: SIGNS[sIdx].en,
+        startMs,
+        endMs,
+        context: SIGNS[sIdx].th + " · " + years + " yr · Lord " + lordName + " · " + signContext(sIdx),
+        children: antardashas
       });
     }
-
-    if (selectedMahaIdx === null) {
-      const active = cachedCharaPeriods.find(p => nowMs >= p.startMs && nowMs < p.endMs);
-      selectedMahaIdx = active ? active.idx : 0;
-    }
-
-    document.getElementById("charaDashaBody").innerHTML = cachedCharaPeriods.map(p => {
-      const isCurrent = nowMs >= p.startMs && nowMs < p.endMs;
-      const isSelected = p.idx === selectedMahaIdx;
-      const sYear = new Date(p.startMs).getFullYear();
-      const eYear = new Date(p.endMs).getFullYear();
-      const occ = computed.filter(c => c.key !== "Lagna" && c.vargaSigns.D1 === p.sIdx).map(c => c.thNum).join(" ") || "—";
-      const hIdx = mod12(p.sIdx - d1Lagna);
-
-      return `
-        <tr class="clickable-row ${isSelected ? 'selected-dasha' : ''}" onclick="selectMahaDasha(${p.idx})">
-          <td><strong>${SIGNS[p.sIdx].th} (${SIGNS[p.sIdx].en})</strong> ${isCurrent ? '<span class="badge b-exalt">Active</span>' : ''}</td>
-          <td class="mono">${THAI_BHAVAS[hIdx]}</td>
-          <td>${p.lordName}</td>
-          <td class="mono">${p.years}y</td>
-          <td class="mono">${sYear}–${eYear}</td>
-          <td class="mono">${occ}</td>
-        </tr>
-      `;
-    }).join("");
-
-    renderAntardashas(computed, d1Lagna, nowMs);
-  }
-
-  window.selectMahaDasha = function(idx) {
-    selectedMahaIdx = idx;
-    recalculateAll();
-  };
-
-  function renderAntardashas(computed, d1Lagna, nowMs) {
-    const maha = cachedCharaPeriods[selectedMahaIdx];
-    if (!maha) return;
-    document.getElementById("antardashaTitle").textContent =
-      `Jaimini Chara Antardashas for ราศี${SIGNS[maha.sIdx].th} (${SIGNS[maha.sIdx].en}) (${maha.years} yrs • ${maha.months} mos each)`;
-
-    document.getElementById("antardashaBody").innerHTML = maha.antardashas.map(ad => {
-      const isNow = nowMs >= ad.startMs && nowMs < ad.endMs;
-      const sStr = new Date(ad.startMs).toISOString().slice(0, 7).split("-").reverse().join("/");
-      const eStr = new Date(ad.endMs).toISOString().slice(0, 7).split("-").reverse().join("/");
-      const occ = computed.filter(c => c.key !== "Lagna" && c.vargaSigns.D1 === ad.sign).map(c => c.thNum).join(" ") || "—";
-      const hIdx = mod12(ad.sign - d1Lagna);
-      return `
-        <tr style="${isNow ? 'background:rgba(127,166,138,0.2);' : ''}">
-          <td><strong>${SIGNS[ad.sign].th} (${SIGNS[ad.sign].en})</strong> ${isNow ? '<span class="badge b-exalt">Current</span>' : ''}</td>
-          <td class="mono">${THAI_BHAVAS[hIdx]}</td>
-          <td class="mono">${ad.months} mos</td>
-          <td class="mono">${sStr} to ${eStr}</td>
-          <td class="mono">${occ}</td>
-        </tr>
-      `;
-    }).join("");
+    dashaSystems.chara.periods = periods;
   }
 
   // =========================================================================
@@ -2301,13 +2312,14 @@
     const startLord = VIM_ORDER[startLordIdx];
     const balanceYears = startLord.years * fracRemaining;
 
-    document.getElementById("vimBalanceBadge").textContent =
-      `Moon: ${NAKSHATRAS[nakIdx]} P${pada} (${startLord.key} Bal: ${balanceYears.toFixed(2)}y)`;
-
+    dashaSystems.vim.note = "Birth Moon in " + NAKSHATRAS[nakIdx] + ", pada " + pada + " · " +
+      startLord.key + " · " + balanceYears.toFixed(2) + " years remaining at birth";
+    const houseContext = lord => {
+      const sign = computed.find(body => body.key === lord.key).vargaSigns.D1;
+      return SIGNS[sign].th + " (" + SIGNS[sign].en + ") · H" + (mod12(sign - d1Lagna) + 1);
+    };
     const birthMs = dashaStartMs(state);
-    const nowMs = dashaReferenceMs;
-
-    cachedVimPeriods = [];
+    const periods = [];
     let cursorMs = birthMs;
 
     for (let step = 0; step < 10; step++) {
@@ -2328,133 +2340,256 @@
         const bEndMs = bCursorMs + bYears * DASHA_YEAR_MS;
 
         if (bEndMs > birthMs + 1) {
-          bhuktis.push({
-            lord: bLordObj,
-            years: bYears,
+          const bhukti = {
+            name: bLordObj.label,
             fullStartMs: bCursorMs,
             startMs: Math.max(bCursorMs, birthMs),
-            endMs: bEndMs
-          });
+            endMs: bEndMs,
+            context: houseContext(bLordObj) + " · " + (bYears * 12).toFixed(1) + " mo (full Bhukti)"
+          };
+          bhukti.children = vimPratyantardashas(bhukti, bLordIdx);
+          bhuktis.push(bhukti);
         }
         bCursorMs = bEndMs;
       }
 
-      cachedVimPeriods.push({
-        idx: step,
-        lord: lordObj,
-        actualYears,
-        fullYears,
+      periods.push({
+        name: lordObj.label,
         startMs: cursorMs,
         endMs,
-        bhuktis
+        context: houseContext(lordObj) + " · " + actualYears.toFixed(2) + " yr" + (step === 0 ? " (birth balance)" : ""),
+        children: bhuktis
       });
-
       cursorMs = endMs;
     }
-
-    if (selectedVimMahaIdx === null) {
-      document.getElementById("vimPratyantarBhukti").value = "";
-      const activeIdx = cachedVimPeriods.findIndex(p => nowMs >= p.startMs && nowMs < p.endMs);
-      selectedVimMahaIdx = activeIdx >= 0 ? activeIdx : 0;
-    }
-
-    document.getElementById("vimMahaBody").innerHTML = cachedVimPeriods.map(p => {
-      const isCurrent = nowMs >= p.startMs && nowMs < p.endMs;
-      const isSelected = p.idx === selectedVimMahaIdx;
-      const gObj = computed.find(c => c.key === p.lord.key);
-      const hIdx = mod12(gObj.vargaSigns.D1 - d1Lagna);
-      const sDate = displayBirthDate(new Date(p.startMs).toISOString().slice(0, 10));
-      const eDate = displayBirthDate(new Date(p.endMs).toISOString().slice(0, 10));
-
-      return `
-        <tr class="clickable-row ${isSelected ? 'selected-dasha' : ''}" onclick="selectVimMaha(${p.idx})">
-          <td><strong>${p.lord.label}</strong> ${isCurrent ? '<span class="badge b-exalt">Active</span>' : ''}</td>
-          <td>${SIGNS[gObj.vargaSigns.D1].th} (${THAI_BHAVAS[hIdx]})</td>
-          <td class="mono">${p.actualYears.toFixed(2)}y${p.idx === 0 ? ' (bal)' : ''}</td>
-          <td class="mono">${sDate}</td>
-          <td class="mono">${eDate}</td>
-        </tr>
-      `;
-    }).join("");
-
-    renderVimBhuktis(computed, d1Lagna, nowMs);
+    dashaSystems.vim.periods = periods;
   }
 
-  window.selectVimMaha = function(idx) {
-    selectedVimMahaIdx = idx;
-    document.getElementById("vimPratyantarBhukti").value = "";
-    recalculateAll();
-  };
-
-  function renderVimBhuktis(computed, d1Lagna, nowMs) {
-    const maha = cachedVimPeriods[selectedVimMahaIdx];
-    if (!maha) return;
-
-    document.getElementById("vimBhuktiTitle").textContent =
-      `Vimshottari Bhuktis for ${maha.lord.label} Mahadasha`;
-
-    document.getElementById("vimBhuktiBody").innerHTML = maha.bhuktis.map(b => {
-      const isNow = nowMs >= b.startMs && nowMs < b.endMs;
-      const gObj = computed.find(c => c.key === b.lord.key);
-      const hIdx = mod12(gObj.vargaSigns.D1 - d1Lagna);
-      const sDate = displayBirthDate(new Date(b.startMs).toISOString().slice(0, 10));
-      const eDate = displayBirthDate(new Date(b.endMs).toISOString().slice(0, 10));
-      const months = (b.years * 12).toFixed(1);
-
-      return `
-        <tr style="${isNow ? 'background:rgba(127,166,138,0.2);' : ''}">
-          <td><strong>${maha.lord.key} / ${b.lord.label}</strong> ${isNow ? '<span class="badge b-exalt">Current</span>' : ''}</td>
-          <td>${SIGNS[gObj.vargaSigns.D1].th} (${THAI_BHAVAS[hIdx]})</td>
-          <td class="mono">${months} mos</td>
-          <td class="mono">${sDate}</td>
-          <td class="mono">${eDate}</td>
-        </tr>
-      `;
-    }).join("");
-
-    const select = document.getElementById("vimPratyantarBhukti");
-    const previous = select.value;
-    const active = maha.bhuktis.find(b => nowMs >= b.startMs && nowMs < b.endMs);
-    select.innerHTML = maha.bhuktis.map(b => `<option value="${b.lord.key}">${maha.lord.key} / ${b.lord.label}</option>`).join("");
-    select.value = maha.bhuktis.find(b => b.lord.key === previous)?.lord.key
-      ?? active?.lord.key ?? maha.bhuktis[0]?.lord.key ?? "";
-    renderVimPratyantardashas();
-  }
-
-  function renderVimPratyantardashas() {
-    const lordKey = document.getElementById("vimPratyantarBhukti").value;
-    const bhukti = cachedVimPeriods[selectedVimMahaIdx]?.bhuktis.find(b => b.lord.key === lordKey);
-    const table = document.getElementById("vimPratyantarBody");
-    if (!bhukti) {
-      table.innerHTML = "";
-      return;
-    }
-
-    const orderStart = VIM_ORDER.findIndex(lord => lord.key === lordKey);
+  function vimPratyantardashas(bhukti, orderStart) {
     const span = bhukti.endMs - bhukti.fullStartMs;
-    const now = dashaReferenceMs;
-    const dayMs = 86400000;
-    const format = ms => {
-      const iso = new Date(ms).toISOString();
-      return `${displayBirthDate(iso.slice(0, 10))} ${iso.slice(11, 16)}`;
-    };
     let weight = 0;
-    const rows = [];
+    const periods = [];
     for (let step = 0; step < VIM_ORDER.length; step++) {
       const lord = VIM_ORDER[(orderStart + step) % VIM_ORDER.length];
-      const start = Math.max(bhukti.startMs, bhukti.fullStartMs + span * weight / 120);
+      const startMs = Math.max(bhukti.startMs, bhukti.fullStartMs + span * weight / 120);
       weight += lord.years;
-      const end = weight === 120 ? bhukti.endMs : bhukti.fullStartMs + span * weight / 120;
-      if (end <= start + 1) continue;
-      const current = now >= start && now < end;
-      rows.push(`<tr>
-        <td><strong>${lord.label}</strong> ${current ? '<span class="badge b-exalt">Current</span>' : ''}</td>
-        <td class="mono">${((end - start) / dayMs).toFixed(2)}</td>
-        <td class="mono">${format(start)}</td>
-        <td class="mono">${format(end)}</td>
-      </tr>`);
+      const endMs = weight === 120 ? bhukti.endMs : bhukti.fullStartMs + span * weight / 120;
+      if (endMs > startMs + 1) periods.push({name: lord.label, startMs, endMs});
     }
-    table.innerHTML = rows.join("");
+    return periods;
+  }
+
+  const dashaFormats = Object.fromEntries([transitTimeZone, "UTC"].map(timeZone => [timeZone, {
+    label: timeZone === "UTC" ? "UTC" : "Bangkok",
+    date: new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric", timeZone}),
+    time: new Intl.DateTimeFormat("en-GB", {hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone})
+  }]));
+  const bangkokFields = new Intl.DateTimeFormat("en-GB", {
+    timeZone: transitTimeZone, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  });
+
+  function bangkokDateAndTime(ms) {
+    const parts = Object.fromEntries(bangkokFields.formatToParts(ms).map(({type, value}) => [type, value]));
+    return {date: [parts.year.padStart(4, "0"), parts.month, parts.day].join("-"), time: parts.hour + ":" + parts.minute};
+  }
+
+  function dashaInstant(ms, zone = dashaZonePicker.value) {
+    const {date, time} = dashaFormats[zone];
+    return date.format(ms) + ", " + time.format(ms);
+  }
+
+  function dashaWindow(period, precise = false) {
+    const {label, date} = dashaFormats[dashaZonePicker.value];
+    const format = precise ? dashaInstant : ms => date.format(ms);
+    return format(period.startMs) + " – " + format(period.endMs) + " " + label;
+  }
+
+  function dashaDurationDays(period) {
+    return ((period.endMs - period.startMs) / 86400000).toFixed(2) + " days";
+  }
+
+  function inDashaPeriod(period) {
+    return period.startMs <= dashaReferenceMs && dashaReferenceMs < period.endMs;
+  }
+
+  function activeDashaChain(periods, instant) {
+    const contains = period => period.startMs <= instant && instant < period.endMs;
+    const major = periods.find(contains);
+    const bhukti = major?.children.find(contains);
+    const third = bhukti?.children?.find(contains);
+    return [major, bhukti, third];
+  }
+
+  function canUseDashaTransit() {
+    return transitReferenceMs !== null && document.getElementById("showTransit").checked;
+  }
+
+  function setDashaReferenceError(message = "") {
+    const error = document.getElementById("dashaReferenceError");
+    error.textContent = message;
+    error.hidden = !message;
+  }
+
+  function resetDashaReference() {
+    dashaReferenceMode = "now";
+    customDashaReferenceMs = undefined;
+    dashaModePicker.value = "now";
+    document.getElementById("dashaCustomFields").hidden = true;
+    setDashaReferenceError();
+  }
+
+  function updateDashaReference() {
+    const transitAvailable = canUseDashaTransit();
+    if (dashaReferenceMode === "transit" && !transitAvailable) {
+      dashaReferenceMode = "now";
+      if (dashaModePicker.value === "transit") dashaModePicker.value = "now";
+      resetDashaSelections();
+    }
+    document.getElementById("dashaTransitOption").disabled = !transitAvailable;
+    document.getElementById("dashaTransitHint").hidden = transitAvailable;
+    dashaReferenceMs = dashaReferenceMode === "transit" ? transitReferenceMs
+      : dashaReferenceMode === "custom" ? customDashaReferenceMs : Date.now();
+  }
+
+  function renderDashaTiming() {
+    const source = {now: "Now", transit: "D1 transit", custom: "Chosen time"}[dashaReferenceMode];
+    const zone = dashaFormats[dashaZonePicker.value].label;
+    document.getElementById("dashaAnchor").value = state.dashaAnchor ?? "birth-date";
+    document.getElementById("dashaTiming").textContent = source + " · " + dashaInstant(dashaReferenceMs) + " " + zone;
+    document.getElementById("dashaClockOrigin").textContent = "Origin · " + dashaInstant(dashaStartMs(state), "UTC") + " UTC";
+  }
+
+  function refreshLiveDashas() {
+    if (!state || document.hidden || dashaReferenceMode !== "now" ||
+      !document.getElementById("tab-dashas").classList.contains("active")) return;
+    const previous = dashaReferenceMs;
+    dashaReferenceMs = Date.now();
+    if (Math.floor(previous / 60000) !== Math.floor(dashaReferenceMs / 60000)) renderDashaTiming();
+    const periods = dashaSystems[activeDashaSystem].periods;
+    const before = activeDashaChain(periods, previous);
+    const after = activeDashaChain(periods, dashaReferenceMs);
+    if (after.some((period, index) => period !== before[index])) renderDasha();
+  }
+
+  function dashaPeriodRow(period, chooseBhukti = false) {
+    const active = inDashaPeriod(period);
+    const name = escapeHtml(period.name);
+    const title = chooseBhukti
+      ? '<button type="button" class="dasha-bhukti-button" data-bhukti-ms="' + period.startMs +
+        '" aria-controls="vimPratyantarPeriods" aria-pressed="false">' + name + '</button>'
+      : '<strong>' + name + '</strong>';
+    return '<li' + (active ? ' class="dasha-active"' : '') + '>' + title +
+      (active ? '<span class="dasha-current-mark">Active</span>' : '') +
+      '<small>' + dashaWindow(period, true) + '</small>' +
+      (period.context ? '<small>' + escapeHtml(period.context) + '</small>' : '') + '</li>';
+  }
+
+  function renderPratyantardashas() {
+    const bhuktis = displayedVimMahadasha.children;
+    const bhukti = bhuktis.find(period => String(period.startMs) === vimBhuktiPicker.value);
+    const periods = bhukti?.children ?? [];
+    document.getElementById("vimPratyantarWindow").textContent = activeDashaSystem !== "vim"
+      ? "Pratyantardasha calculation pending."
+      : periods.length ? dashaWindow(bhukti, true) : "No Pratyantardashas in this period.";
+    document.getElementById("vimPratyantarPeriods").innerHTML = periods.map(period =>
+      dashaPeriodRow({...period, context: dashaDurationDays(period)})
+    ).join("");
+    for (const button of document.querySelectorAll("#dashaSubPeriods [data-bhukti-ms]")) {
+      button.setAttribute("aria-pressed", button.dataset.bhuktiMs === vimBhuktiPicker.value);
+    }
+    if (inDashaPeriod(displayedVimMahadasha)) {
+      const activeBhukti = bhuktis.find(inDashaPeriod);
+      const browsingOtherBhukti = Boolean(activeBhukti && activeBhukti !== bhukti);
+      document.getElementById("dashaReturnActive").disabled = !browsingOtherBhukti;
+      document.getElementById("dashaBrowseStatus").textContent = browsingOtherBhukti
+        ? "Another Bhukti selected" : "Active main period";
+    }
+  }
+
+  function renderVimBhuktiPicker(mahadasa) {
+    displayedVimMahadasha = mahadasa;
+    const selected = mahadasa.children.find(period => period.startMs === selectedVimBhuktiMs)
+      ?? mahadasa.children.find(inDashaPeriod) ?? mahadasa.children[0];
+    vimBhuktiPicker.replaceChildren(...mahadasa.children.map(period => new Option(
+      mahadasa.name + " / " + period.name + (inDashaPeriod(period) ? " · Active" : ""), String(period.startMs)
+    )));
+    vimBhuktiPicker.value = selected ? String(selected.startMs) : "";
+    vimBhuktiPicker.disabled = !selected;
+    renderPratyantardashas();
+  }
+
+  function renderDasha() {
+    const system = dashaSystems[activeDashaSystem];
+    const periods = system.periods;
+    if (!periods?.length) return;
+    const [active, sub, third] = activeDashaChain(periods, dashaReferenceMs);
+    const activeIndex = periods.indexOf(active);
+    const activeDetail = third ?? sub ?? active;
+    const defaultIndex = active ? activeIndex : dashaReferenceMs < periods[0].startMs ? 0 : periods.length - 1;
+    const selectedIndex = dashaSelections.get(activeDashaSystem) ?? defaultIndex;
+    const selected = periods[selectedIndex] ?? periods[defaultIndex];
+    const index = periods.indexOf(selected);
+    const list = document.getElementById("dashaMainPeriods");
+    const showVim = activeDashaSystem === "vim";
+    const levelNames = ["Mahadasha", showVim ? "Bhukti" : "Antardasha", "Pratyantardasha"];
+
+    document.getElementById("dashaActiveSystem").textContent = "Active at reference time · " + system.label;
+    document.getElementById("dashaActiveTitle").textContent = active
+      ? [active, sub, third].filter(Boolean).map((period, i) => levelNames[i] + ": " + period.name).join(" → ")
+      : "No active period at this reference time";
+    document.getElementById("dashaActiveWindow").textContent = activeDetail
+      ? levelNames[third ? 2 : sub ? 1 : 0] +
+        " · " + dashaWindow(activeDetail, true)
+      : "The reference is outside the displayed timeline.";
+    document.getElementById("dashaSubTitle").textContent = system.subLabel;
+    document.getElementById("dashaBrowsingPeriod").textContent = "Mahadasha · " + selected.name;
+    document.getElementById("dashaBrowsingWindow").textContent = dashaWindow(selected, true);
+    document.getElementById("dashaMainContext").textContent = selected.context ?? "";
+    document.getElementById("dashaBrowseStatus").textContent = active
+      ? index === activeIndex ? "Active main period" : "Another period selected"
+      : "";
+    document.getElementById("dashaReturnActive").disabled = !active || index === activeIndex;
+    document.getElementById("dashaMethodNote").textContent = system.note;
+    const extra = document.getElementById("dashaMethodExtra");
+    extra.textContent = system.extra ?? "";
+    extra.hidden = !system.extra;
+    document.getElementById("dashaMethodLink").href = "./calculation-methods.html" + system.guide;
+
+    list.innerHTML = periods.map((period, i) =>
+      '<li><button type="button" data-period-index="' + i + '" aria-pressed="' + (i === index) + '">' +
+      '<strong>' + escapeHtml(period.name) + '</strong>' +
+      (i === activeIndex ? '<span class="dasha-current-mark">Active</span>' : '') +
+      '<small>' + dashaWindow(period) + '</small></button></li>'
+    ).join("");
+    list.scrollTop = Math.max(0, list.children[index].offsetTop - list.clientHeight / 3);
+    const picker = document.getElementById("dashaPeriodPicker");
+    const {date} = dashaFormats[dashaZonePicker.value];
+    picker.replaceChildren(...periods.map((period, i) => new Option(
+      period.name + " · " + date.format(period.startMs) + (i === activeIndex ? " · Active" : ""), i
+    )));
+    picker.value = index;
+
+    document.getElementById("dashaSubPeriods").innerHTML = selected.children.map(period =>
+      dashaPeriodRow(period, true)
+    ).join("");
+    document.getElementById("openPratyantardasha").hidden = !showVim;
+    renderVimBhuktiPicker(selected);
+  }
+
+  function chooseDashaSystem(key, focus = false) {
+    activeDashaSystem = key;
+    const picker = document.getElementById("dashaSystemPicker");
+    picker.value = key;
+    selectedVimBhuktiMs = null;
+    renderDasha();
+    if (focus) picker.focus();
+  }
+
+  function browseDashaPeriod(index) {
+    dashaSelections.set(activeDashaSystem, index);
+    selectedVimBhuktiMs = null;
+    renderDasha();
   }
 
   // =========================================================================
@@ -2559,6 +2694,11 @@
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     document.getElementById(panelId).classList.add("active");
     btn.classList.add("active");
+    if (panelId === "tab-dashas" && state) {
+      updateDashaReference();
+      renderDashaTiming();
+      renderDasha();
+    }
   };
 
   window.exportJSON = function() {
@@ -2591,10 +2731,10 @@
     birthplaceHint.textContent = "";
     transitTime = null;
     transitPin = null;
+    resetDashaReference();
     document.getElementById("showTransit").checked = false;
     state = chart;
-    selectedMahaIdx = null;
-    selectedVimMahaIdx = null;
+    resetDashaSelections();
     occurrenceKey = "";
     document.getElementById("birthOccurrenceField").hidden = true;
     clearThaiSelection();
@@ -2767,7 +2907,7 @@
     if (birthDateCalendar.value) birthDateInput.value = displayBirthDate(birthDateCalendar.value);
   });
 
-  birthDateInput.addEventListener("input", event => {
+  function formatDateField(event) {
     const input = event.currentTarget;
     if (event.inputType?.startsWith("delete") || event.isComposing || input.selectionEnd !== input.value.length) return;
 
@@ -2776,7 +2916,9 @@
     const formatted = digits.slice(0, 2) + "/" + digits.slice(2, 4)
       + (digits.length >= 4 ? "/" + digits.slice(4) : "");
     if (formatted !== input.value) input.value = formatted;
-  });
+  }
+  birthDateInput.addEventListener("input", formatDateField);
+  document.getElementById("dashaCustomDate").addEventListener("input", formatDateField);
 
   function formatTimeField(event) {
     const input = event.currentTarget;
@@ -2786,6 +2928,7 @@
   }
   document.getElementById("inTime").addEventListener("input", formatTimeField);
   document.getElementById("transitTime").addEventListener("input", formatTimeField);
+  document.getElementById("dashaCustomTime").addEventListener("input", formatTimeField);
 
   document.getElementById("showWheelSpecialLagnas").addEventListener("change", event => {
     document.getElementById("workspaceContainer").classList.toggle("show-wheel-special-lagnas", event.currentTarget.checked);
@@ -2796,13 +2939,102 @@
     document.getElementById("workspaceContainer").classList.toggle("show-wheel-drishti", showWheelDrishti.checked);
   });
 
-  document.getElementById("vimPratyantarBhukti").addEventListener("change", renderVimPratyantardashas);
-  yoginiPeriod.addEventListener("change", renderYoginiAntardashas);
+  const dashaCustomFields = document.getElementById("dashaCustomFields");
+  const customDashaDate = document.getElementById("dashaCustomDate");
+  const customDashaTime = document.getElementById("dashaCustomTime");
+  function applyDashaReferenceMode(mode) {
+    dashaReferenceMode = mode;
+    resetDashaSelections();
+    updateDashaReference();
+    renderDashaTiming();
+    renderDasha();
+  }
+
+  dashaModePicker.addEventListener("change", () => {
+    const mode = dashaModePicker.value;
+    dashaCustomFields.hidden = mode !== "custom";
+    setDashaReferenceError();
+    if (mode === "custom") {
+      const {date, time} = bangkokDateAndTime(dashaReferenceMs);
+      customDashaDate.value = displayBirthDate(date);
+      customDashaTime.value = time;
+    } else {
+      applyDashaReferenceMode(mode);
+    }
+  });
+  document.getElementById("dashaReferenceForm").addEventListener("submit", event => {
+    event.preventDefault();
+    if (dashaModePicker.value !== "custom") return;
+    try {
+      const date = parseBirthDate(customDashaDate.value);
+      const time = parseBirthTime(customDashaTime.value);
+      const [instant] = resolveBirthTime(date, time, transitTimeZone, 7);
+      if (!instant) throw Error("Invalid local time.");
+      customDashaReferenceMs = Date.parse(instant.utc);
+      setDashaReferenceError();
+      applyDashaReferenceMode("custom");
+    } catch {
+      setDashaReferenceError("Enter a valid date and 24-hour Bangkok time.");
+    }
+  });
+  dashaZonePicker.addEventListener("change", () => {
+    if (!state) return;
+    renderDashaTiming();
+    renderDasha();
+  });
+  setInterval(refreshLiveDashas, 1000);
+  document.addEventListener("visibilitychange", refreshLiveDashas);
+
+  document.getElementById("dashaSystemPicker").addEventListener("change", event => {
+    chooseDashaSystem(event.currentTarget.value);
+  });
+  document.getElementById("openCharaDasha").addEventListener("click", () => {
+    window.switchTab("tab-dashas", document.getElementById("openDashas"));
+    chooseDashaSystem("chara", true);
+  });
+  const dashaList = document.getElementById("dashaMainPeriods");
+  const dashaPicker = document.getElementById("dashaPeriodPicker");
+  dashaList.addEventListener("click", event => {
+    const button = event.target.closest("button[data-period-index]");
+    if (!button) return;
+    browseDashaPeriod(Number(button.dataset.periodIndex));
+    dashaList.querySelector('[aria-pressed="true"]').focus({preventScroll: true});
+  });
+  dashaPicker.addEventListener("change", () => browseDashaPeriod(Number(dashaPicker.value)));
+  vimBhuktiPicker.addEventListener("change", () => {
+    selectedVimBhuktiMs = Number(vimBhuktiPicker.value);
+    renderPratyantardashas();
+  });
+  function goToPratyantardasha() {
+    document.getElementById("vimPratyantarTitle").focus({preventScroll: true});
+    document.getElementById("vimPratyantarPanel").scrollIntoView({block: "start"});
+  }
+  document.getElementById("openPratyantardasha").addEventListener("click", goToPratyantardasha);
+  document.getElementById("dashaSubPeriods").addEventListener("click", event => {
+    const button = event.target.closest("[data-bhukti-ms]");
+    if (!button) return;
+    vimBhuktiPicker.value = button.dataset.bhuktiMs;
+    selectedVimBhuktiMs = Number(button.dataset.bhuktiMs);
+    renderPratyantardashas();
+    goToPratyantardasha();
+  });
+  document.getElementById("dashaReturnActive").addEventListener("click", () => {
+    const sameMajor = inDashaPeriod(displayedVimMahadasha);
+    dashaSelections.delete(activeDashaSystem);
+    selectedVimBhuktiMs = null;
+    renderDasha();
+    if (sameMajor) {
+      goToPratyantardasha();
+      return;
+    }
+    const target = dashaPicker.getClientRects().length
+      ? dashaPicker : dashaList.querySelector('[aria-pressed="true"]');
+    target.focus({preventScroll: true});
+  });
 
   function applyTransitTime(date, time, utc) {
     transitTime = {date, time, utc};
-    selectedMahaIdx = null;
-    selectedVimMahaIdx = null;
+    if (dashaReferenceMode === "transit") resetDashaSelections();
     document.getElementById("showTransit").checked = true;
     recalculateAll();
   }
@@ -2810,13 +3042,7 @@
   document.getElementById("transitUseNow").addEventListener("click", () => {
     if (!state) return;
     const now = new Date(Math.floor(Date.now() / 60000) * 60000);
-    const formatter = new Intl.DateTimeFormat("en-GB", {
-      timeZone: transitTimeZone, year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-    });
-    const parts = Object.fromEntries(formatter.formatToParts(now).map(({type, value}) => [type, value]));
-    const date = `${parts.year}-${parts.month}-${parts.day}`;
-    const time = `${parts.hour}:${parts.minute}`;
+    const {date, time} = bangkokDateAndTime(now);
     document.getElementById("transitDate").value = displayBirthDate(date);
     document.getElementById("transitTime").value = time;
     applyTransitTime(date, time, now.toISOString());
@@ -2837,15 +3063,12 @@
   document.getElementById("clearTransitReference").addEventListener("click", () => {
     transitTime = null;
     document.getElementById("showTransit").checked = false;
-    selectedMahaIdx = null;
-    selectedVimMahaIdx = null;
     recalculateAll();
   });
   document.getElementById("dashaAnchor").addEventListener("change", event => {
     if (!state) return;
     state.dashaAnchor = event.currentTarget.value;
-    selectedMahaIdx = null;
-    selectedVimMahaIdx = null;
+    resetDashaSelections();
     recalculateAll();
   });
 
@@ -2917,7 +3140,7 @@
   <details>
     <summary>About Fun-Hora and what’s new</summary>
     <p>Fun-Hora is a Jyotish chart workbench with Thai round and square charts, 20 vargas, Jaimini, and Vimshottari.</p>
-    <p>Version 4.5 adds Yogini Dasha and its eight sub-periods to the shared dasha timeline.</p>
+    <p>Version 4.6 gives Dashas a dedicated page for Vimshottari, Yogini, and Chara.</p>
     <p>Thai province and district names and approximate centers are adapted from William J. Reynolds’s <a href="https://doi.org/10.5281/zenodo.20049930">Thailand Canonical Administrative-Names Reference</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
     <p>Chart calculations run in your browser. The map picker loads map tiles from OpenStreetMap. The optional Find button sends the location search to <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via <a href="https://operations.osmfoundation.org/policies/nominatim/">Nominatim</a>.</p>
   </details>

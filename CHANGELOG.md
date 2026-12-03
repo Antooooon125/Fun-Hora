@@ -5,6 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Fun-Hora 4.6.0
+
+- Give Dashas its own page with a system picker, linked period selectors, and a return to the active chain.
+- Offer live, D1 transit, and custom reference times, with Bangkok and UTC displays.
+- Keep Jaimini chart reports on the Jaimini page. Vimshottari displays three levels. Yogini and Chara Pratyantardashas are pending.
+- Adopt the beta.4 calculation behavior, including the restored beta.2 Vimshottari boundary calculation described below.
+
+## Fun-Hora 4.6.0-beta.4
+
+- Add the shared three-level Dasha layout and restore beta.2 calculation rules. Yogini and Chara Pratyantardasha calculations are pending.
+
+## Fun-Hora 4.6.0-beta.3
+
+- Share the nakshatra and pada calculation across Vimshottari and Yogini and correct exact boundaries.
+- Add live Now, explicitly linked D1 transit, and custom Dasha references with Bangkok and UTC displays.
+- Let users choose a Bhukti from its list and return to the full active chain.
+- Document the current Chara Dasha convention.
+
+## Fun-Hora 4.6.0-beta.2
+
+- Restore visible Vimshottari Bhuktis and Pratyantardasha sections with a Bhukti picker and a jump button.
+
+## Fun-Hora 4.6.0-beta.1
+
+- Give Vimshottari, Yogini, and Chara a dedicated Dashas page with a shared timing header.
+- Keep the active period visible while browsing another main period. Use a list on desktop and a picker on phones.
+- Show Pratyantardashas inside their Vimshottari Bhuktis and link to Chara from Jaimini.
+
+## Fun-Hora 4.6 beta calculation notes
+
+| Beta version | Vimshottari birth nakshatra and pada calculation |
+| --- | --- |
+| 4.6.0-beta.2 | Determines the nakshatra by dividing the natal Moon longitude by the nakshatra span and rounding down. Determines the pada from the remainder. Floating-point rounding can report the previous nakshatra or pada at an exact boundary. |
+| 4.6.0-beta.3 | Uses a boundary check shared with Yogini. An exact boundary starts the new nakshatra or pada. |
+| 4.6.0-beta.4 | Restores the beta.2 calculation for the release candidate. The exact-boundary issue is present again. |
+
+At a natal Moon longitude of exactly **93°20′**, beta.2 reports **Punarvasu, pada 4**, with **Jupiter** and effectively zero birth balance. Beta.3 reports **Pushya, pada 1**, with **Saturn** and a full **19-year** birth balance. These differences affect the starting period at the boundary. The Dasha sequences, period lengths, and sub-period formulas are the same in both versions.
+
 ## Fun-Hora 4.5.2
 
 - Run WebAssembly verification before versioning the browser asset URLs.
